@@ -84,3 +84,36 @@ actions. `bun build.mjs` in that folder regenerates this site.
   working. Form/family/trait progress round-trips through the
   legacy mirror (`apd.evoStage/form/family`, `inventory.family_*`).
 
+
+## Patch notes — Dec 17 (link only)
+
+- **📋 Banner Units / Rates**: every summon banner now has a
+  UNITS / RATES button listing every possible unit grouped by rarity
+  with exact rates, featured rate-up, Luffy Common→MC note and Joe
+  Bart Limited serial/shiny/pity notes. Generated from the real
+  summon pools.
+- **🏴‍☠️ GRAND LINE VOYAGE sailing mode**: prominent at the top of the
+  Events tab. Sail your ship ⛵ across a sea map of 8 islands
+  (Foosha → Shells Town → Baratie → Arlong Park → Alabasta → Enies
+  Lobby → Marineford → Laugh Tale), beat each island boss for
+  Berries, Luffy shards, Luffy evo items (Storm/Earth Stones, Cosmic
+  + God Cores), Straw Hat Family Bonds and limited loot. Islands
+  unlock in order; replays give smaller rewards.
+- **🦁 MC FAMILIAR — SUNNY SPIRIT**: clearing the final island
+  (Laugh Tale) grants the MC Familiar once per account. It sails
+  with Luffy forever: +75% DMG, +50% HP, +15% crit/speed, +25% boss
+  damage, stacking with trait/family/gear/form. Shown in Luffy's
+  unit detail.
+- **New story chapters**: Chapter 7 Grand Line Sea (Stages 31-35,
+  Cosmic Core farm) and Chapter 8 God Core Sanctum (Stages 36-40,
+  God Core farm), with new mechanics, dialogue and quests.
+- **New raid bosses**: SEA EMPEROR (Haki: Physical halved, Bleed/
+  Cosmic up; God Core 20%) and SUN GOD GUARDIAN (Cosmic/Holy only,
+  regen + enrage; God Core 30%, Cosmic Core x2 guaranteed).
+- **🎯 Rare-drop pity**: Chapter 7 completions guarantee a Cosmic
+  Core within 10, Chapter 8 guarantee a God Core within 10, raid
+  rare drops guarantee within 8 wins. Counters show in the chapter
+  panel, stage menu, raid cards and victory screen; natural drops
+  reset pity. Evo-item source lists include all new sources + pity.
+- Grand Line Voyage visibility: builtin events always render first
+  and custom events can no longer shadow a builtin event id.
