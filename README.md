@@ -1,8 +1,8 @@
 # Anime Pixel Dungeon — public link
 
 This is the **exact in-app version** of Anime Pixel Dungeon, put on
-the public link: same screens, same 8 tabs (Story / Summon / Quests /
-Events / Arena / Trade / Team / Account), same characters and sprites,
+the public link: same screens and tabs (Story / Summon / Quests /
+Events / Arena / Trade / Team / Wiki / Account), same characters and sprites,
 same Joe Bart limited banner with serial numbers, shiny rolls,
 banked shards and the pixelated summon cutscene, same battle system
 (unit types, passives, stage menu, raid bosses), evolution, gear,
@@ -14,6 +14,31 @@ the app's server, accounts and progress live in Firebase
 (Auth + Firestore, project `anime-pixel-dungeon-b5a49`), so anyone
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
+
+## Latest update — 🎄 Christmas + 🍥 Naruto (Dec 2026)
+
+- **📜 Update log** popup on login shows what's new each update
+  (once per account; reopen in Account → What's New).
+- **♾️ Infinite mode** (Story tab): endless floors, boss HP scaling
+  into the billions, scaling rewards, best floor saved + leaderboard.
+- **💪 Stages buffed** much harder (early stages stay newbie-friendly).
+- **🎄 Krampus Christmas event**: visible with countdown, unlocks
+  **Dec 19, 2026 (ET)**. KRAMPUS is rarity ??? + LIMITED — bells
+  stun, SACK ability instantly deletes one enemy once per stage.
+  Summon with Candy Canes from Christmas Infinite Mode; shiny 1/100.
+- **🐲 Raid bosses reworked**: way more HP/damage, unique model and
+  own ability per boss.
+- **🎯 Test dummy** (Story tab): huge/custom HP, live damage + DPS,
+  no rewards.
+- **🍥 Naruto, new MC**: DROP from his own stage, never summonable.
+  Base → Sage → KCM → Six Paths → Baryon Mode (MC), form switching,
+  own MC traits, Team 7 family, Kurama familiar, and his OWN custom
+  evo items from his OWN stages at hard drop rates (with pity).
+- **📖 Wiki tab**: where to get every unit + make/save your own
+  S/A/B/C/D tier list.
+- Earlier: One Piece update (Luffy Common → Gear 5 MC, MC traits/
+  families, Straw Hat Mythics, Grand Line Voyage sailing mode,
+  Sunny Spirit familiar, Chapters 7–8, banner UNITS/RATES viewer).
 
 ## Files
 
