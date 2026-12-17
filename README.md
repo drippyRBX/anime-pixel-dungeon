@@ -293,3 +293,39 @@ every domain the game is actually served from, or login will break.
 - **Owner panel missing after registering.** Someone else registered first and
   claimed Owner, or `meta/owner` was created during testing. See the manual
   recovery in step 5.
+
+## Patch notes — Dec 17, 2026
+
+- **UI matches the in-app version**: Press Start 2P headings + Nunito body,
+  flat `#16122e` background / `#241d4d` panels, chunky 3px black borders with
+  hard offset shadows, 8-tab bottom nav (Story, Summon, Quests, Events,
+  Arena, Trade, Team, Account) with SVG icons, round profile picture +
+  currency pills up top, login screen with 5-sprite row, LOG IN / CREATE
+  ACCOUNT toggle and a big PLAY! button, story screen with chapter chips,
+  team sprite row and Auto toggles, rarity-tinted hero cards with bobbing
+  sprites. Character models stay the slimmer anime style.
+- **Evolution item sources**: tap any evolution item (Team tab inventory or a
+  hero's Evolution section) to see exactly where it drops, with chances.
+  Sources are generated from the real drop tables, so they always match.
+  Dragon Heart / Void Crystal / Star Core / Jupiter Core now actually drop
+  (chapter bosses 3-5/4-5/5-5/6-5, event boss stages, raids).
+- **4 new raid bosses** (Arena tab → Raid Bosses), each with a custom
+  mechanic: Crimson Golem (Blood Shield — shatter with 8 Bleed stacks),
+  Ember Titan (reflects Physical + burn aura), Frost Lich Queen (healing
+  totems guard her — kill them first), Tempest Wyrm (summons adds, enrage
+  timer at 45s). Void Dragon remains the shared co-op boss; the new raids
+  are per-player fights with win/loss rewards including specific evo items
+  (Firestore rules only allow shared HP writes on `meta/raid`, so no rules
+  change was needed).
+- **Unit damage types**: Physical, Bleed, Magic, Fire, Ice, Lightning, Holy,
+  Dark, Poison, Cosmic (Joe Bart). Weakness = 1.5x, resistance = 0.5x,
+  Cosmic ignores resistance. Bleed/Poison/Fire stack real damage-over-time
+  (up to 8 stacks, ignores DEF).
+- **Stage mechanics + in-stage menu**: every chapter/event/raid has a
+  mechanic (ember aura, freeze slow, regeneration, sky evasion, void ATK
+  buff, Jupiter gravity, boss enrage). Tap 📋 MENU in battle (pauses) or a
+  stage before entering to see mechanics, enemies, weak/resist types,
+  recommended unit types (with ✅/❌ vs your current team) and drops.
+- **Passives**: every hero has one — shields, revive-once, lifesteal, crit,
+  team ATK/heal auras, DoT amplification, faster ability charge, boss
+  damage, reflect, attack speed. Shown on the hero detail screen.

@@ -4,117 +4,155 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Anime Pixel Dungeon</title>
-<meta name="theme-color" content="#17102e">
+<meta name="theme-color" content="#16122e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#17102e;--bg2:#241547;--panel:#2a1b52;--panel2:#352266;--ink:#fff7e6;--mut:#c9b8ff;--gold:#ffd23f;--pink:#ff4d8d;--cyan:#37e6ff;--green:#52ff8f;--red:#ff5252;--line:#000}
+:root{--bg:#16122e;--panel:#241d4d;--panel2:#2e2560;--ink:#fff7e6;--mut:#c9b8ff;--gold:#ffd23f;--pink:#ff4d8d;--cyan:#37e6ff;--green:#52ff8f;--red:#ff5252;--line:#000}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:radial-gradient(120% 90% at 50% 0%,#3b1d7a 0%,var(--bg) 55%,#0d0820 100%);color:var(--ink);font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;min-height:100%}
+html,body{margin:0;padding:0;background:#16122e;color:var(--ink);font-family:"Nunito",system-ui,sans-serif;font-weight:700;min-height:100%}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit}
+h1,h2,h3,.pix{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.5}
 #app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
 .pixel{image-rendering:pixelated;image-rendering:crisp-edges}
-.topbar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#2e1a63,#1d1145);border-bottom:4px solid #000;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.topbar{position:sticky;top:0;z-index:30;background:#241d4d;border-bottom:3px solid #000;padding:8px 10px;display:flex;align-items:center;gap:8px}
 .topbar .who{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-.avatar{width:42px;height:42px;border:3px solid #000;border-radius:10px;background:#4a2d99;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;overflow:hidden;flex:none}
+.avatar{width:44px;height:44px;border:3px solid #000;border-radius:50%;background:#4a2d99;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;overflow:hidden;flex:none}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .who .nm{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who .tt{font-size:11px;color:var(--gold);font-weight:700}
+.who .tt{font-size:11px;color:var(--gold);font-weight:800}
 .currencies{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.cur{background:#120a2e;border:2px solid #000;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:900;white-space:nowrap}
-.cur b{color:var(--gold)}
-#view{flex:1;padding:12px 12px 96px}
-h1.logo{font-size:34px;line-height:1.02;margin:10px 0 4px;text-align:center;text-shadow:3px 3px 0 #000,-1px -1px 0 #000;color:#fff}
+.cur{background:#16122e;border:3px solid #000;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.cur b{color:#fff}
+.cur i{width:11px;height:11px;border-radius:50%;border:2px solid #000;display:inline-block}
+.cur i.coin{background:var(--gold)}.cur i.gem{background:var(--cyan);border-radius:3px}.cur i.ticket{background:var(--pink);border-radius:3px}
+#view{flex:1;padding:12px 12px 104px}
+h1.logo{font-size:26px;line-height:1.45;margin:14px 0 6px;text-align:center;text-shadow:3px 3px 0 #000;color:#fff}
 h1.logo .a{color:var(--gold)}h1.logo .b{color:var(--pink)}h1.logo .c{color:var(--cyan)}
-.sub{text-align:center;color:var(--mut);font-weight:700;margin:0 0 14px}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:3px solid #000;border-radius:16px;box-shadow:0 4px 0 #000;padding:14px;margin:0 0 14px}
-.card h2{margin:0 0 10px;font-size:19px;text-shadow:2px 2px 0 #000}
-.card h3{margin:14px 0 8px;font-size:15px;color:var(--gold)}
-.btn{display:inline-block;border:3px solid #000;border-radius:12px;background:linear-gradient(180deg,#ffe066,#ffb703);color:#231400;font-weight:900;padding:11px 16px;font-size:15px;box-shadow:0 4px 0 #000;transition:transform .05s}
+.sub{text-align:center;color:var(--mut);font-weight:800;margin:0 0 14px}
+.card{background:#241d4d;border:3px solid #000;border-radius:14px;box-shadow:0 5px 0 #000;padding:14px;margin:0 0 14px}
+.card h2{margin:0 0 12px;font-size:13px;text-shadow:2px 2px 0 #000}
+.card h3{margin:16px 0 8px;font-size:11px;color:var(--gold)}
+.btn{display:inline-block;border:3px solid #000;border-radius:12px;background:var(--gold);color:#231400;font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.5;padding:12px 14px;box-shadow:0 4px 0 #000;transition:transform .05s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.pink{background:linear-gradient(180deg,#ff7ab0,#ff2e7e);color:#fff;text-shadow:1px 1px 0 #000}
-.btn.cyan{background:linear-gradient(180deg,#7df3ff,#12b5e5);color:#04222e}
-.btn.green{background:linear-gradient(180deg,#8dffb0,#22c55e);color:#052e12}
-.btn.dark{background:linear-gradient(180deg,#4a3485,#2c1b5e);color:var(--ink)}
-.btn.red{background:linear-gradient(180deg,#ff8a8a,#e03131);color:#fff}
-.btn.small{padding:7px 10px;font-size:13px;border-radius:10px}
-.btn.big{width:100%;padding:15px;font-size:18px}
+.btn.pink{background:var(--pink);color:#fff;text-shadow:1px 1px 0 #000}
+.btn.cyan{background:var(--cyan);color:#04222e}
+.btn.green{background:var(--green);color:#052e12}
+.btn.dark{background:#352266;color:var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.small{padding:8px 10px;font-size:9px;border-radius:10px}
+.btn.big{width:100%;padding:16px;font-size:13px}
+.btn.play{width:100%;padding:20px;font-size:18px;background:var(--green);color:#052e12;box-shadow:0 6px 0 #000}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}.row>.noflex{flex:none}
 .field{margin:0 0 11px}
-.field label{display:block;font-size:12px;font-weight:900;color:var(--mut);margin:0 0 5px;letter-spacing:.4px}
-.field input,.field select,.field textarea{width:100%;padding:12px;border:3px solid #000;border-radius:12px;background:#150c33;color:var(--ink);font-size:16px;font-weight:700}
+.field label{display:block;font-size:11px;font-weight:900;color:var(--mut);margin:0 0 5px;letter-spacing:.4px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:3px solid #000;border-radius:12px;background:#16122e;color:var(--ink);font-size:16px;font-weight:800}
 .err{background:#5e1420;border:3px solid #000;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 12px;display:none}
 .okmsg{background:#14532d;border:3px solid #000;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 12px;display:none}
-.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:40;background:linear-gradient(180deg,#2e1a63,#170d3d);border-top:4px solid #000;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.bottomnav button{flex:1;background:none;border:none;color:var(--mut);font-weight:900;font-size:10.5px;padding:5px 1px;border-radius:10px;line-height:1.15}
-.bottomnav button .ic{display:block;font-size:19px;margin-bottom:1px}
-.bottomnav button.on{color:#fff;background:#4a2d99;box-shadow:inset 0 0 0 2px #000}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:40;background:#241d4d;border-top:3px solid #000;display:flex;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;background:none;border:3px solid transparent;color:var(--mut);font-weight:900;font-size:9.5px;padding:5px 0;border-radius:10px;line-height:1.2;font-family:"Nunito",sans-serif}
+.bottomnav button svg{display:block;margin:0 auto 2px;width:21px;height:21px}
+.bottomnav button.on{color:#231400;background:var(--gold);border-color:#000;box-shadow:0 3px 0 #000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hero-card{background:linear-gradient(180deg,#3d2680,#241547);border:3px solid #000;border-radius:14px;padding:8px 6px;text-align:center;position:relative;box-shadow:0 3px 0 #000}
-.hero-card canvas{width:72px;height:96px}
+.hero-card{background:#2e2560;border:3px solid #000;border-radius:14px;padding:8px 6px;text-align:center;position:relative;box-shadow:0 4px 0 #000}
+.hero-card.tint-Common{background:#33334d}.hero-card.tint-Rare{background:#1d3a5f}
+.hero-card.tint-Epic{background:#3d1d5f}.hero-card.tint-Legendary{background:#5f4a1d}
+.hero-card.tint-Mythic{background:#5f2a1d}.hero-card.tint-Ultra{background:#5f1d3d}
+.hero-card.tint-Limited{background:#4d4d5f}
+.hero-card canvas{width:72px;height:96px;animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 .hero-card .hn{font-weight:900;font-size:13px;line-height:1.15;min-height:30px}
 .hero-card .meta{font-size:11px;color:var(--mut);font-weight:800}
-.rar{font-size:10px;font-weight:900;letter-spacing:.6px;padding:2px 7px;border:2px solid #000;border-radius:999px;display:inline-block;color:#111}
-.r-Common{background:#cfd8dc}.r-Rare{background:#4fc3f7}.r-Epic{background:#ba68c8;color:#fff}.r-Legendary{background:#ffd54f}.r-Mythic{background:#ff7043;color:#fff}.r-Ultra{background:linear-gradient(90deg,#ff4d8d,#ffd23f,#37e6ff)}.r-Limited{background:linear-gradient(90deg,#fff,#cfd8ff,#fff);box-shadow:0 0 12px #fff}
-.glow-Legendary{box-shadow:0 0 14px #ffd54f,0 3px 0 #000}.glow-Mythic{box-shadow:0 0 16px #ff7043,0 3px 0 #000}.glow-Ultra{box-shadow:0 0 18px #ff4d8d,0 3px 0 #000}.glow-Limited{box-shadow:0 0 22px #fff,0 3px 0 #000}
-.serial{position:absolute;top:5px;left:5px;background:#000;color:#fff;font-size:11px;font-weight:900;padding:2px 6px;border-radius:999px;border:2px solid #fff}
-.shiny-tag{position:absolute;top:5px;right:5px;background:linear-gradient(90deg,#fff7ae,#ffd23f);color:#5c4300;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;border:2px solid #000}
-.stage-btn{width:100%;text-align:left;display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#3d2680,#241547);color:var(--ink);border:3px solid #000;border-radius:14px;padding:11px 12px;margin:0 0 8px;box-shadow:0 3px 0 #000;font-weight:800}
+.rar{font-size:9px;font-weight:900;letter-spacing:.6px;padding:2px 7px;border:2px solid #000;border-radius:999px;display:inline-block;color:#111}
+.r-Common{background:#cfd8dc}.r-Rare{background:#4fc3f7}.r-Epic{background:#ba68c8;color:#fff}.r-Legendary{background:#ffd54f}.r-Mythic{background:#ff7043;color:#fff}.r-Ultra{background:#ff4d8d;color:#fff}.r-Limited{background:#ffffff;box-shadow:0 0 12px #fff}
+.glow-Legendary{box-shadow:0 0 14px #ffd54f,0 4px 0 #000}.glow-Mythic{box-shadow:0 0 16px #ff7043,0 4px 0 #000}.glow-Ultra{box-shadow:0 0 18px #ff4d8d,0 4px 0 #000}.glow-Limited{box-shadow:0 0 22px #fff,0 4px 0 #000}
+.serial{position:absolute;top:5px;left:5px;background:#000;color:#fff;font-size:11px;font-weight:900;padding:2px 6px;border-radius:999px;border:2px solid #fff;z-index:2}
+.shiny-tag{position:absolute;top:5px;right:5px;background:var(--gold);color:#5c4300;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;border:2px solid #000;z-index:2}
+.stage-btn{width:100%;text-align:left;display:flex;gap:10px;align-items:center;background:#2e2560;color:var(--ink);border:3px solid #000;border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:0 4px 0 #000;font-weight:800}
+.stage-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
 .stage-btn:disabled{opacity:.45}
 .stage-btn .st{color:var(--gold);font-size:13px}
-.pill{display:inline-block;background:#150c33;border:2px solid #000;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900;margin:0 4px 6px 0}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#150c33;border:3px solid #000;border-radius:12px;padding:10px 12px;margin:0 0 9px;font-weight:900}
+.pill{display:inline-block;background:#16122e;color:var(--ink);border:3px solid #000;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;margin:0 4px 6px 0}
+button.pill{cursor:pointer;font-family:inherit}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16122e;border:3px solid #000;border-radius:12px;padding:10px 12px;margin:0 0 9px;font-weight:900}
 .switch{width:58px;height:32px;border-radius:999px;border:3px solid #000;background:#555;position:relative;flex:none;padding:0}
 .switch::after{content:"";position:absolute;top:2px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #000;transition:left .12s}
 .switch.on{background:#22c55e}.switch.on::after{left:27px}
-.banner-art{border:3px solid #000;border-radius:16px;padding:16px;text-align:center;margin:0 0 12px;position:relative;overflow:hidden}
-.banner-art canvas{width:110px;height:146px}
-.banner-art .bt{font-size:24px;font-weight:900;text-shadow:2px 2px 0 #000}
+.banner-art{border:3px solid #000;border-radius:14px;padding:16px;text-align:center;margin:0 0 12px;position:relative;overflow:hidden;background:#2e2560;box-shadow:0 5px 0 #000}
+.banner-art canvas{width:110px;height:146px;animation:bob 1.1s ease-in-out infinite alternate}
+.banner-art .bt{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.6;text-shadow:2px 2px 0 #000}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.tabs button{flex:1;min-width:70px;border:3px solid #000;border-radius:11px;background:#241547;color:var(--mut);font-weight:900;padding:9px 4px;font-size:13px}
+.tabs button{flex:1;min-width:64px;border:3px solid #000;border-radius:11px;background:#16122e;color:var(--mut);font-weight:900;padding:10px 4px;font-size:12.5px;box-shadow:0 3px 0 #000;font-family:"Nunito",sans-serif}
 .tabs button.on{background:var(--gold);color:#231400}
-.list-row{display:flex;align-items:center;gap:10px;background:#1d1145;border:3px solid #000;border-radius:13px;padding:9px 11px;margin:0 0 8px}
+.list-row{display:flex;align-items:center;gap:10px;background:#16122e;border:3px solid #000;border-radius:13px;padding:9px 11px;margin:0 0 8px}
 .list-row .grow{flex:1;min-width:0}
 .small{font-size:12px;color:var(--mut);font-weight:700}
 .gold{color:var(--gold);font-weight:900}
 .hpbar{height:12px;background:#000;border:2px solid #000;border-radius:999px;overflow:hidden}
-.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#8dffb0)}
+.hpbar i{display:block;height:100%;background:#22c55e}
 .chargebar{height:8px;background:#000;border-radius:999px;overflow:hidden;margin-top:3px}
-.chargebar i{display:block;height:100%;background:linear-gradient(90deg,#37e6ff,#ffd23f)}
-#battle{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#1b0f3d 0%,#3b1d7a 45%,#241547 70%,#150c33 100%);display:none;flex-direction:column;max-width:520px;margin:0 auto}
+.chargebar i{display:block;height:100%;background:var(--cyan)}
+#battle{position:fixed;inset:0;z-index:60;background:#16122e;display:none;flex-direction:column;max-width:520px;margin:0 auto}
 #battle.open{display:flex}
-.battle-top{padding:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.battle-stage{flex:1;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px),linear-gradient(180deg,transparent 62%,#2c1b5e 62%,#1d1145 100%)}
+.battle-top{padding:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#241d4d;border-bottom:3px solid #000}
+.battle-stage{flex:1;position:relative;overflow:hidden;background:#1d1840}
 .fighter{position:absolute;width:74px;text-align:center;transition:left .25s,bottom .25s}
-.fighter canvas{width:64px;height:86px}
+.fighter canvas{width:64px;height:86px;animation:bob .9s ease-in-out infinite alternate}
+.fighter.attacking canvas{animation:lunge .3s ease-out}
+@keyframes lunge{0%{transform:translateX(0)}40%{transform:translateX(14px) scale(1.08)}100%{transform:translateX(0)}}
 .fighter .fn{font-size:10px;font-weight:900;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden}
-.dmg{position:absolute;font-weight:900;color:#ffd23f;text-shadow:2px 2px 0 #000;animation:rise .8s forwards;pointer-events:none;z-index:5}
-@keyframes rise{to{transform:translateY(-44px);opacity:0}}
-.ability-row{display:flex;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(10,5,30,.85)}
-.ability{flex:1;border:3px solid #000;border-radius:12px;background:#352266;color:var(--ink);font-weight:900;font-size:11px;padding:7px 3px;min-height:58px}
-.ability.ready{background:linear-gradient(180deg,#ffe066,#ff9f1c);color:#231400;box-shadow:0 0 14px #ffd23f}
+.dmg{position:absolute;font-weight:900;color:#ffd23f;text-shadow:2px 2px 0 #000;animation:poprise .8s forwards;pointer-events:none;z-index:5}
+@keyframes poprise{0%{transform:scale(.6) translateY(0);opacity:1}30%{transform:scale(1.25) translateY(-14px)}100%{transform:scale(1) translateY(-44px);opacity:0}}
+.ability-row{display:flex;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#241d4d;border-top:3px solid #000}
+.ability{flex:1;border:3px solid #000;border-radius:12px;background:#352266;color:var(--ink);font-weight:900;font-size:11px;padding:7px 3px;min-height:58px;box-shadow:0 3px 0 #000}
+.ability.ready{background:var(--gold);color:#231400;box-shadow:0 0 14px #ffd23f,0 3px 0 #000;animation:glowpulse .6s ease-in-out infinite alternate}
+@keyframes glowpulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
 .ability:disabled{opacity:.55}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(5,2,18,.88);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
-.modal-box{background:linear-gradient(180deg,#352266,#241547);border:4px solid #000;border-radius:18px;box-shadow:0 6px 0 #000;max-width:492px;width:100%;max-height:92dvh;overflow:auto;padding:16px}
+.modal-box{background:#241d4d;border:3px solid #000;border-radius:16px;box-shadow:0 6px 0 #000;max-width:492px;width:100%;max-height:92dvh;overflow:auto;padding:16px}
+.modal-box h2{font-size:13px;line-height:1.6}
+.modal-box h3{font-size:11px;color:var(--gold)}
 #cutscene{position:fixed;inset:0;z-index:100;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column}
 #cutscene.open{display:flex}
 #cutscene video{width:100%;max-width:520px;aspect-ratio:1;object-fit:contain;background:#000}
-.reveal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px;max-height:52dvh;overflow:auto;padding:2px}
-.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:120;background:#120a2e;border:3px solid var(--gold);color:#fff;font-weight:900;border-radius:13px;padding:11px 16px;max-width:92vw;text-align:center;display:none;box-shadow:0 4px 0 #000}
-.profile-banner{height:128px;border:3px solid #000;border-radius:16px;background:linear-gradient(120deg,#ff4d8d,#7b2ff7,#37e6ff);background-size:cover;background-position:center;position:relative;margin-bottom:12px;overflow:hidden}
-.profile-banner .pfp-big{position:absolute;left:14px;bottom:-4px;width:84px;height:84px;border:4px solid #000;border-radius:16px;background:#4a2d99;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}
+.reveal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px;max-height:52dvh;overflow:auto;padding:2px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:120;background:#16122e;border:3px solid var(--gold);color:#fff;font-weight:900;border-radius:13px;padding:11px 16px;max-width:92vw;text-align:center;display:none;box-shadow:0 4px 0 #000}
+.profile-banner{height:128px;border:3px solid #000;border-radius:14px;background:#4a2d99;background-size:cover;background-position:center;position:relative;margin-bottom:12px;overflow:hidden;box-shadow:0 5px 0 #000}
+.profile-banner .pfp-big{position:absolute;left:14px;bottom:12px;width:84px;height:84px;border:3px solid #000;border-radius:50%;background:#4a2d99;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}
 .profile-banner .pfp-big img{width:100%;height:100%;object-fit:cover}
-.checkline{display:flex;gap:9px;align-items:center;background:#1d1145;border:2px solid #000;border-radius:11px;padding:8px 10px;margin:0 0 7px;font-weight:800}
+.checkline{display:flex;gap:9px;align-items:center;background:#16122e;border:3px solid #000;border-radius:11px;padding:8px 10px;margin:0 0 7px;font-weight:800}
 .checkline input{width:20px;height:20px;flex:none}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:2px dashed rgba(255,255,255,.15);font-weight:800}
 .center{text-align:center}
 .mt{margin-top:12px}
+.tag{display:inline-block;border:2px solid #000;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:900;margin:2px 2px 0;color:#111;background:#e8e3ff}
+.mech-box{background:#16122e;border:3px solid #000;border-radius:13px;padding:10px 12px;margin:0 0 10px;text-align:left;box-shadow:0 4px 0 #000}
+.mech-box h3{margin:0 0 6px}
+.dotline{font-size:10px;font-weight:900;text-shadow:1px 1px 0 #000;min-height:12px}
+.sprite-row{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:6px 0 2px}
+.sprite-row canvas{width:64px;height:86px;animation:bob 1.1s ease-in-out infinite alternate}
+.sprite-row canvas:nth-child(2n){animation-delay:.25s}
+.sprite-row canvas.mid{width:82px;height:110px}
+.chapter-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chapter-chips button{flex:1;min-width:52px;border:3px solid #000;border-radius:11px;background:#16122e;color:var(--mut);font-family:"Press Start 2P",monospace;font-size:10px;padding:11px 2px;box-shadow:0 3px 0 #000}
+.chapter-chips button.on{background:var(--pink);color:#fff}
+.chapter-chips button:disabled{opacity:.4}
+.team-row{display:flex;gap:6px;justify-content:center;background:#16122e;border:3px solid #000;border-radius:13px;padding:8px;margin:0 0 12px;box-shadow:0 4px 0 #000}
+.team-row .slot{text-align:center;width:64px}
+.team-row canvas{width:52px;height:70px;animation:bob 1.1s ease-in-out infinite alternate}
+.team-row .slot .nm2{font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden}
+.auth-toggle{display:flex;gap:6px;margin:0 0 14px}
+.auth-toggle button{flex:1;border:3px solid #000;border-radius:12px;background:#16122e;color:var(--mut);font-family:"Press Start 2P",monospace;font-size:11px;padding:14px 4px;box-shadow:0 4px 0 #000}
+.auth-toggle button.on{background:var(--gold);color:#231400}
 </style>
 </head>
 <body>
@@ -269,6 +307,65 @@ for(const r of CHAR_ROWS){
     evoName: r[0]==="joe_bart" ? "JOE BART: JUPITER 2011" : r[1]+" Ascended"};
   CHARACTERS[c.id]=c; CHAR_LIST.push(c);
 }
+/* ---------- damage types + passives ---------- */
+const TYPE_INFO = {
+ Physical:{icon:"⚔️",desc:"Weapon hits. Some enemies resist or dodge it."},
+ Bleed:{icon:"🩸",desc:"Stacks Bleed: damage over time that ignores DEF."},
+ Magic:{icon:"🔮",desc:"Spell damage. Never misses."},
+ Fire:{icon:"🔥",desc:"Stacks Burn: damage over time that ignores DEF."},
+ Ice:{icon:"❄️",desc:"Freezing damage. Melts fire enemies."},
+ Lightning:{icon:"⚡",desc:"Storm damage. Never misses, fries water/sky enemies."},
+ Holy:{icon:"✨",desc:"Light damage. Destroys void/dark enemies."},
+ Dark:{icon:"🌑",desc:"Shadow damage."},
+ Poison:{icon:"☠️",desc:"Stacks Poison: damage over time that ignores DEF."},
+ Cosmic:{icon:"🪐",desc:"Cosmic damage ignores resistances."}
+};
+const DOT_TYPES = ["Bleed","Poison","Fire"];
+const CHAR_TYPES = {
+ ren:["Physical","Bleed"], mika:["Magic","Ice"], sora:["Holy","Physical"],
+ jin:["Physical"], yuna:["Ice","Magic"], blaze:["Fire","Physical"],
+ hana:["Poison","Magic"], kaito:["Lightning","Physical"], akari:["Bleed","Fire"],
+ luna:["Dark","Magic"], kaze:["Bleed","Physical"], nova:["Magic","Cosmic"],
+ ryujin:["Lightning","Physical"], seraphina:["Holy","Magic"], kael:["Dark","Bleed"],
+ mizuki:["Ice","Physical"], astral:["Cosmic","Magic"], voidra:["Dark","Magic"],
+ celestia:["Holy","Physical"], ryuken:["Physical","Fire"], aurelion:["Fire","Holy"],
+ nyxara:["Dark","Bleed"], joe_bart:["Cosmic"]
+};
+function charTypes(charId){ return CHAR_TYPES[charId] || ["Physical"]; }
+function typeTagsHTML(types){
+  return (types||[]).map(t=>`<span class="tag">${(TYPE_INFO[t]||{}).icon||""} ${t}</span>`).join("");
+}
+/* kind: crit|lifesteal|shield|revive|auraAtk|healAura|dotAmp|cooldown|bossDmg|reflect|speed */
+const PASSIVES = {
+ ren:{name:"Wind Steps",kind:"speed",value:0.10,desc:"+10% attack speed."},
+ mika:{name:"Mana Flow",kind:"cooldown",value:0.15,desc:"Ability charges 15% faster."},
+ sora:{name:"Eagle Eye",kind:"crit",value:8,desc:"+8% crit chance."},
+ jin:{name:"Stone Skin",kind:"shield",value:0.10,desc:"Starts battle with a shield worth 10% of max HP."},
+ yuna:{name:"Frost Barrier",kind:"shield",value:0.15,desc:"Starts battle with a shield worth 15% of max HP."},
+ blaze:{name:"Kindled",kind:"dotAmp",value:0.60,desc:"His Burn/DoT damage is 60% stronger."},
+ hana:{name:"Bloom Aura",kind:"healAura",value:0.004,desc:"Heals the whole team 0.4% max HP per second."},
+ kaito:{name:"Thunder Reflexes",kind:"crit",value:15,desc:"+15% crit chance."},
+ akari:{name:"Crimson Hunger",kind:"lifesteal",value:12,desc:"Heals for 12% of damage dealt."},
+ luna:{name:"Moon Rebirth",kind:"revive",value:0.40,desc:"Revives once per battle at 40% HP."},
+ kaze:{name:"Phantom Edge",kind:"crit",value:20,desc:"+20% crit chance."},
+ nova:{name:"Starlight Aura",kind:"auraAtk",value:0.10,desc:"Whole team +10% ATK."},
+ ryujin:{name:"Dragon Slayer",kind:"bossDmg",value:25,desc:"+25% damage to bosses."},
+ seraphina:{name:"Holy Radiance",kind:"healAura",value:0.01,desc:"Heals the whole team 1% max HP per second."},
+ kael:{name:"Void Venom",kind:"dotAmp",value:0.80,desc:"His Bleed/DoT damage is 80% stronger."},
+ mizuki:{name:"Tidal Rhythm",kind:"cooldown",value:0.40,desc:"Ability charges 40% faster."},
+ astral:{name:"Galaxy Aura",kind:"auraAtk",value:0.15,desc:"Whole team +15% ATK."},
+ voidra:{name:"Event Horizon",kind:"cooldown",value:0.50,desc:"Ability charges 50% faster."},
+ celestia:{name:"Aegis of Heaven",kind:"shield",value:0.25,desc:"Starts battle with a shield worth 25% of max HP."},
+ ryuken:{name:"Dragon God Might",kind:"bossDmg",value:40,desc:"+40% damage to bosses."},
+ aurelion:{name:"Solar Mirror",kind:"reflect",value:0.15,desc:"Reflects 15% of damage taken back at the attacker."},
+ nyxara:{name:"Eternal Night",kind:"revive",value:0.50,desc:"Revives once per battle at 50% HP."},
+ joe_bart:{name:"JUPITER 2011",kind:"shield",value:0.30,desc:"Starts with a 30% max HP shield. Cosmic damage ignores resistances."}
+};
+function passiveOf(charId){ return PASSIVES[charId] || null; }
+const ENEMY_TYPES = {slime:["Poison"],goblin:["Physical"],skeleton:["Dark"],
+ darkknight:["Dark","Physical"],dragon:["Fire","Physical"],voiddragon:["Dark","Cosmic"],
+ golem:["Physical","Bleed"],titan:["Fire","Physical"],lich:["Ice","Dark"],
+ wyrm:["Lightning","Physical"],totem:["Ice"],spawn:["Lightning"]};
 const TRAITS = [
  {id:"none",name:"No Trait",tier:"Common",mult:1,desc:"No bonus"},
  {id:"swift",name:"Swift",tier:"Common",mult:1.05,desc:"+5% power"},
@@ -318,6 +415,143 @@ const QUESTS = [
  {id:"d_summon",name:"Daily: Summon 5 heroes",type:"daily",stat:"summons",need:5,reward:{gems:150,rerolls:1}},
  {id:"d_gear",name:"Daily: Get 2 gear drops",type:"daily",stat:"gearDrops",need:2,reward:{coins:6000,items:{evo_stone:3}}}
 ];
+/* ---------- stage mechanics, raid bosses, drop tables ---------- */
+const CHAPTER_MECH = [
+ {name:"Ember Aura",hazard:"burn",weak:["Ice"],resist:["Fire"],recommend:["Ice","Magic"],
+  desc:"Burning ground scorches your team over time. Enemies resist Fire but melt to Ice (1.5x)."},
+ {name:"Deep Freeze",hazard:"chill",weak:["Fire"],resist:["Ice"],recommend:["Fire","Physical"],
+  desc:"Freezing winds slow your team by 20%. Enemies resist Ice and are weak to Fire (1.5x)."},
+ {name:"Sunken Regeneration",hazard:"regen",weak:["Lightning"],resist:["Physical"],recommend:["Lightning","Bleed","Poison"],
+  desc:"Temple magic regenerates enemies over time and Physical hits are resisted. Lightning hits 1.5x; Bleed/Poison/Burn DoTs out-damage the regen."},
+ {name:"Sky Evasion",hazard:"evade",weak:["Lightning","Magic"],resist:["Physical"],recommend:["Magic","Lightning"],
+  desc:"Sky enemies dodge 25% of Physical attacks. Magic and Lightning never miss and hit 1.5x."},
+ {name:"Void Empowerment",hazard:"voidatk",weak:["Holy"],resist:["Dark","Magic"],recommend:["Holy","Physical","Bleed"],
+  desc:"Void energy boosts enemy ATK by 30%. Enemies resist Dark and Magic — Holy hits 1.5x."},
+ {name:"Jupiter Gravity",hazard:"gravity",weak:["Cosmic","Bleed"],resist:["Physical","Magic"],recommend:["Bleed","Poison","Cosmic","Holy"],
+  desc:"Crushing gravity slows your team 15%. Physical and Magic are resisted; Bleed and Cosmic hit 1.5x and DoTs ignore the armor."}
+];
+const EVENT_MECH = {
+ emem5:{name:"EMEM5 Chaos",weak:["Dark"],resist:["Holy"],recommend:["Dark","Bleed"],desc:"Chaos energy: enemies resist Holy, Dark hits 1.5x."},
+ dragon:{name:"Dragon Scales",weak:["Ice"],resist:["Fire"],recommend:["Ice","Magic"],desc:"Scaled hides resist Fire; Ice hits 1.5x."},
+ starfall:{name:"Falling Stars",weak:["Dark"],resist:["Magic"],recommend:["Dark","Physical"],desc:"Starlight shields resist Magic; Dark hits 1.5x."},
+ jupiter:{name:"Jupiter Gravity",weak:["Cosmic","Bleed"],resist:["Physical"],recommend:["Bleed","Cosmic","Poison"],desc:"Heavy gravity: Physical is resisted; Bleed and Cosmic hit 1.5x."}
+};
+const RAID_BOSSES = [
+ {id:"void_dragon",name:"VOID DRAGON",kind:"voiddragon",shared:true,hp:250000,atk:900,def:120,
+  weak:["Holy"],resist:["Magic","Dark"],recommend:["Holy","Physical","Bleed"],
+  mechName:"Void Scales + Enrage",
+  desc:"Co-op: every player's damage chips the SHARED boss HP. Resists Magic/Dark, weak to Holy (1.5x). Under 25% HP it ENRAGES (+60% damage).",
+  win:{gems:300,items:{rare_core:1,evo_stone:5},chance:[{item:"void_crystal",chance:50,qty:1}]}},
+ {id:"crimson_golem",name:"CRIMSON GOLEM",kind:"golem",hp:320000,atk:800,def:160,
+  weak:["Bleed","Poison"],resist:["Physical"],recommend:["Bleed","Poison","Fire"],
+  mechName:"Blood Shield",
+  desc:"A Blood Shield cuts direct damage by 90%. Stack 8 Bleed on it to SHATTER the shield for 10 seconds. DoTs still tick through the shield. Bring Bleed units!",
+  win:{gems:350,items:{dragon_heart:1,rare_core:1,evo_stone:8},chance:[{item:"rare_core",chance:50,qty:1}]}},
+ {id:"ember_titan",name:"EMBER TITAN",kind:"titan",hp:280000,atk:950,def:100,
+  weak:["Ice"],resist:["Fire"],recommend:["Ice","Magic","Poison"],
+  mechName:"Molten Reflect + Burn Aura",
+  desc:"Reflects 30% of Physical damage back at the attacker, and its burn aura scorches your team over time. Resists Fire, weak to Ice (1.5x). Don't bring a full Physical team!",
+  win:{gems:350,items:{element_core:3,evo_stone:8},chance:[{item:"dragon_heart",chance:60,qty:1}]}},
+ {id:"frost_lich",name:"FROST LICH QUEEN",kind:"lich",hp:260000,atk:850,def:110,
+  weak:["Fire","Holy"],resist:["Ice"],recommend:["Fire","Holy","Bleed"],
+  mechName:"Healing Totems",
+  desc:"Two Frost Totems heal her constantly and guard her (90% less damage while a totem lives). Your team attacks totems first — kill BOTH, then burst her. Weak to Fire/Holy.",
+  win:{gems:400,items:{star_core:1,element_core:2,evo_stone:8},chance:[{item:"rare_core",chance:50,qty:1}]}},
+ {id:"tempest_wyrm",name:"TEMPEST WYRM",kind:"wyrm",hp:300000,atk:880,def:90,
+  weak:["Dark","Poison"],resist:["Lightning"],recommend:["Dark","Poison","Bleed"],
+  mechName:"Enrage Timer + Summons",
+  desc:"Summons a Storm Spawn every 15 seconds. After 45 seconds it ENRAGES and deals double damage — kill it fast! Resists Lightning, weak to Dark/Poison.",
+  win:{gems:450,items:{rare_core:1,evo_stone:10},chance:[{item:"jupiter_core",chance:50,qty:1},{item:"star_core",chance:50,qty:1}]}}
+];
+function raidBoss(id){ return RAID_BOSSES.find(r=>r.id===id) || RAID_BOSSES[0]; }
+function stageDropTable(n){
+  const boss = n%5===0;
+  const t=[{item:"evo_stone",chance:70,min:1,max:3}];
+  if(boss){ t.push({item:"element_core",chance:100,min:1,max:1});
+            t.push({item:"rare_core",chance:40,min:1,max:1}); }
+  if(n===15) t.push({item:"star_core",chance:30,min:1,max:1});
+  if(n===20) t.push({item:"dragon_heart",chance:35,min:1,max:1});
+  if(n===25) t.push({item:"void_crystal",chance:35,min:1,max:1});
+  if(n===30) t.push({item:"jupiter_core",chance:35,min:1,max:1});
+  return t;
+}
+function eventDropTable(eventId, stage){
+  const t=[{item:"evo_stone",chance:60,min:2,max:2},{item:"element_core",chance:25,min:1,max:1}];
+  if(stage===5){
+    const special={dragon:["dragon_heart",50],starfall:["star_core",50],
+      jupiter:["jupiter_core",40],emem5:["void_crystal",40]}[eventId];
+    if(special) t.push({item:special[0],chance:special[1],min:1,max:1});
+  }
+  return t;
+}
+function rollDropTable(table, into){
+  for(const d of table){
+    if(Math.random()*100 < d.chance){
+      const qty=d.min+Math.floor(Math.random()*(d.max-d.min+1));
+      into[d.item]=(into[d.item]||0)+qty;
+    }
+  }
+  return into;
+}
+function dropTableText(table){
+  return table.map(d=>(ITEMS[d.item]||d.item)+" x"+(d.min===d.max?d.min:d.min+"-"+d.max)+" ("+d.chance+"%)").join(" · ");
+}
+const ITEM_USE = {
+ evo_stone:"Used to evolve EVERY hero (5 for Common up to 150 for Limited).",
+ element_core:"Evolution material for Epic heroes and above.",
+ rare_core:"Evolution material for Mythic heroes and above.",
+ dragon_heart:"Rare evolution material. Tradeable — hoard it for high-end evolutions.",
+ void_crystal:"Rare evolution material. Tradeable — hoard it for high-end evolutions.",
+ star_core:"Rare evolution material. Tradeable — hoard it for high-end evolutions.",
+ jupiter_core:"Rarest evolution material, from the Jupiter Gate. Tradeable."
+};
+/* Sources are GENERATED from the real drop tables / quests / raids above,
+   so what the game tells you always matches what actually drops. */
+function itemSources(key){
+  const lines=[];
+  if(key.startsWith("shard_")){
+    const c=CHARACTERS[key.slice(6)];
+    return ["Summon a duplicate "+(c?c.name:key.slice(6))+" after they reach 5★ — extra copies become shards.",
+            "Used to evolve Ultra (10 shards) and Limited (5 shards) heroes."];
+  }
+  // story stages, grouped
+  const bySig={};
+  for(let n=1;n<=30;n++){
+    for(const d of stageDropTable(n)){
+      if(d.item!==key) continue;
+      const sig=d.chance+"% x"+(d.min===d.max?d.min:d.min+"-"+d.max);
+      (bySig[sig]=bySig[sig]||[]).push(n);
+    }
+  }
+  for(const sig in bySig){
+    const ns=bySig[sig];
+    if(ns.length===30) lines.push("📖 Story stages 1-30 — "+sig+" chance");
+    else if(ns.every(n=>n%5===0)&&ns.length>=5) lines.push("📖 Story BOSS stages ("+ns.map(n=>Math.ceil(n/5)+"-5").join(", ")+") — "+sig+" chance");
+    else ns.forEach(n=>lines.push("📖 Story Stage "+Math.ceil(n/5)+"-"+(n%5||5)+" ("+CHAPTERS[Math.ceil(n/5)-1]+" boss) — "+sig+" chance"));
+  }
+  // events
+  const evAll=eventDropTable("none",1).find(d=>d.item===key);
+  if(evAll) lines.push("🎉 Event stages (any event) — "+evAll.chance+"% chance x"+evAll.min);
+  for(const ev of EVENTS){
+    const d=eventDropTable(ev.id,5).find(x=>x.item===key&&x.chance!== (evAll||{}).chance);
+    if(d) lines.push("🎉 "+ev.name+" Stage 5 (boss) — "+d.chance+"% chance");
+  }
+  // raids
+  for(const r of RAID_BOSSES){
+    if(r.win.items[key]) lines.push("🐉 Raid: "+r.name+" — win reward x"+r.win.items[key]+" (guaranteed)");
+    for(const c of r.win.chance||[]) if(c.item===key)
+      lines.push("🐉 Raid: "+r.name+" — win drop "+c.chance+"% chance x"+c.qty);
+  }
+  if(key==="evo_stone") lines.push("🐉 Any raid — x2 even on a loss");
+  // quests
+  for(const q of QUESTS) if(q.reward.items&&q.reward.items[key])
+    lines.push("📜 Quest: "+q.name+" — x"+q.reward.items[key]);
+  // event shop (matches openEventShop)
+  if(key==="evo_stone") lines.push("🛒 Event Shop — x10 for 120 event currency");
+  if(key==="rare_core") lines.push("🛒 Event Shop — x1 for 400 event currency");
+  if(key==="evo_stone"||key==="element_core") lines.push("🎒 New accounts start with some");
+  return lines.length?lines:["No drop source yet — trade with other players!"];
+}
 </script>
 <script>
 /* ---------- utils ---------- */
@@ -403,7 +637,7 @@ function drawHero(cv, charId, opts){
   if(shiny){ for(let i=0;i<6;i++) px(ox+((i*5+frame)%20),oy+((i*8+frame*3)%40),1,1,"#ffffff"); }
 }
 function drawEnemy(cv, kind, frame, boss){
-  const c={slime:"#52ff8f",skeleton:"#eceff1",goblin:"#69f0ae",darkknight:"#37474f",dragon:"#ff7043",voiddragon:"#7c4dff"}[kind]||"#ff5252";
+  const c={slime:"#52ff8f",skeleton:"#eceff1",goblin:"#69f0ae",darkknight:"#37474f",dragon:"#ff7043",voiddragon:"#7c4dff",golem:"#b71c1c",titan:"#ff5722",lich:"#80deea",wyrm:"#ffee58",totem:"#4fc3f7",spawn:"#ffee58"}[kind]||"#ff5252";
   const W=36,H=48; cv.width=W*4; cv.height=H*4; const x=cv.getContext("2d"); x.imageSmoothingEnabled=false;
   const px=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a*4,b*4,w*4,h*4);};
   const bob=(frame%2)?1:0, ox=7, oy=6+bob, s=boss?1:0;
@@ -427,13 +661,16 @@ function hydrateSprites(root){
 }
 function heroCardHTML(h, extra){
   const c=CHARACTERS[h.charId]; if(!c) return "";
-  return `<div class="hero-card glow-${c.rarity}">
+  return `<div class="hero-card tint-${c.rarity} glow-${c.rarity}">
     ${h.serial?`<span class="serial">#${h.serial}</span>`:""}
     ${h.shiny?`<span class="shiny-tag">✦ SHINY</span>`:""}
     <canvas class="pixel" data-char="${c.id}" data-shiny="${h.shiny?1:0}" data-evo="${h.evolved?1:0}"></canvas>
     <div class="hn">${esc(h.evolved?c.evoName:c.name)}</div>
     <span class="rar r-${c.rarity}">${c.rarity.toUpperCase()}</span>
+    <div>${typeTagsHTML(charTypes(c.id))}</div>
     <div class="meta">Lv ${h.level} · ${"★".repeat(h.stars||0)}${h.trait&&h.trait!=="none"?" · "+esc((TRAITS.find(t=>t.id===h.trait)||{}).name||""):""}</div>
+    <div class="meta">${esc(c.element)} · ${{aoe:"AoE",burst:"Striker",heal:"Healer",stun:"Controller"}[c.abilityType]||"Fighter"}</div>
+    <div class="meta">${esc(c.ability)}</div>
     <div class="meta">PWR ${fmt(heroPower(h, me?me.gear:[]))}</div>${extra||""}</div>`;
 }
 function avatarHTML(u, size){
@@ -452,7 +689,7 @@ function bannerStyle(u){
 }
 
 /* ---------- state / firebase ---------- */
-let auth=null, db=null, uid=null, me=null, tab="home", bannerSel="standard", eventSel="jupiter";
+let auth=null, db=null, uid=null, me=null, tab="story", bannerSel="standard", eventSel="jupiter", chapterSel=0, authMode="login";
 let leaderRows=[], arenaRows=[], tradeRows=[], customEvents=[], cutsceneUrl="assets/joe-bart-cutscene.mp4";
 let saveTimer=null;
 function defaultUser(username){
@@ -587,19 +824,29 @@ function allEvents(){ return EVENTS.concat(customEvents.map(e=>({id:e.id,name:e.
   featured:e.featured,currency:e.currency||"Event Coins",color:e.color||"#ffd23f",desc:e.desc||"Custom event"}))); }
 
 /* ---------- shell ---------- */
-const TABS=[["home","🏠","Home"],["summon","✨","Summon"],["team","🛡️","Team"],["quests","📜","Quests"],
- ["events","🎉","Events"],["multi","⚔️","Multi"],["profile","👤","Profile"]];
+const NAV_ICONS={
+ story:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+ summon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+ quests:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+ events:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+ arena:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11 11M20 4L9 15"/><path d="M4 4h5M4 4v5M20 4h-5M20 4v5"/><path d="M14 14l6 6M10 14l-6 6"/></svg>',
+ trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg>',
+ team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg>',
+ account:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>'};
+const TABS=[["story","Story"],["summon","Summon"],["quests","Quests"],["events","Events"],
+ ["arena","Arena"],["trade","Trade"],["team","Team"],["account","Account"]];
 function renderShell(){
   const tb=$("#topbar"), nav=$("#bottomnav");
   if(!me){ tb.innerHTML=""; nav.innerHTML=""; return; }
   tb.innerHTML=`<div class="topbar"><div class="who">
     <div class="avatar">${avatarHTML(me)}</div>
     <div style="min-width:0"><div class="nm">${esc(me.username)} ${me.role==="owner"?"👑":me.role==="admin"?"🛡️":""}</div>
-    <div class="tt">${esc(me.title||(me.role==="owner"?"OWNER":me.role==="admin"?"Admin":""))} · PWR ${fmt(teamPower(me))}</div></div></div>
-    <div class="currencies"><span class="cur">🪙 <b>${fmt(me.coins)}</b></span>
-    <span class="cur">💎 <b>${fmt(me.gems)}</b></span><span class="cur">🎟️ <b>${fmt(me.tickets)}</b></span></div></div>`;
+    <div class="tt">PWR ${fmt(teamPower(me))} · Best Stage ${me.bestStage||0}</div></div></div>
+    <div class="currencies"><span class="cur"><i class="coin"></i><b>${fmt(me.coins)}</b></span>
+    <span class="cur"><i class="gem"></i><b>${fmt(me.gems)}</b></span>
+    <span class="cur"><i class="ticket"></i><b>${fmt(me.tickets)}</b></span></div></div>`;
   nav.innerHTML=`<div class="bottomnav">${TABS.map(t=>
-    `<button class="${tab===t[0]?"on":""}" onclick="goTab('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("")}</div>`;
+    `<button class="${tab===t[0]?"on":""}" onclick="goTab('${t[0]}')">${NAV_ICONS[t[0]]}${t[1]}</button>`).join("")}</div>`;
 }
 function goTab(t){ tab=t; render(); window.scrollTo(0,0); }
 function render(){
@@ -610,8 +857,8 @@ function render(){
   if(me.banned){ v.innerHTML=`<div class="card center"><h2>🚫 Account banned</h2>
     <p class="small">This account was banned by staff.</p>
     <button class="btn dark" onclick="doLogout()">Log out</button></div>`; return; }
-  ({home:renderHome,summon:renderSummon,team:renderTeam,quests:renderQuests,
-    events:renderEvents,multi:renderMulti,profile:renderProfile}[tab]||renderHome)(v);
+  ({story:renderHome,summon:renderSummon,team:renderTeam,quests:renderQuests,
+    events:renderEvents,arena:renderArenaTab,trade:renderTradeTab,account:renderProfile}[tab]||renderHome)(v);
   hydrateSprites(v);
 }
 function renderSetup(v){
@@ -632,22 +879,27 @@ function renderSetup(v){
 }
 function renderAuth(v){
   const saved=savedAccounts();
-  v.innerHTML=`<h1 class="logo"><span class="a">ANIME</span> <span class="b">PIXEL</span> <span class="c">DUNGEON</span></h1>
-  <p class="sub">Summon heroes · Auto-dungeon · Joe Bart awaits 👨‍🚀</p>
-  <div class="card center">
-    <canvas class="pixel" data-char="akari" style="width:84px;height:112px"></canvas>
-    <canvas class="pixel" data-char="joe_bart" style="width:96px;height:128px"></canvas>
-    <canvas class="pixel" data-char="ryujin" style="width:84px;height:112px"></canvas>
+  v.innerHTML=`<h1 class="logo"><span class="a">ANIME</span><br><span class="b">PIXEL</span> <span class="c">DUNGEON</span></h1>
+  <div class="sprite-row">
+    <canvas class="pixel" data-char="ren"></canvas>
+    <canvas class="pixel" data-char="akari"></canvas>
+    <canvas class="pixel mid" data-char="joe_bart"></canvas>
+    <canvas class="pixel" data-char="ryujin"></canvas>
+    <canvas class="pixel" data-char="luna"></canvas>
   </div>
-  <div class="card"><h2>🔐 Login / Create account</h2>
+  <p class="sub">Summon heroes · Auto-dungeon · Joe Bart awaits</p>
+  <div class="card">
+    <div class="auth-toggle">
+      <button class="${authMode==="login"?"on":""}" onclick="authMode='login';render()">LOG IN</button>
+      <button class="${authMode==="create"?"on":""}" onclick="authMode='create';render()">CREATE ACCOUNT</button>
+    </div>
     <div class="err" id="auth-err"></div>
     <div class="field"><label>USERNAME</label><input id="auth-user" autocomplete="username" placeholder="e.g. Rizz"></div>
     <div class="field"><label>PASSWORD</label><input id="auth-pass" type="password" autocomplete="current-password" placeholder="6+ characters"></div>
-    <div class="row"><button class="btn green" onclick="doLogin()">▶ LOGIN</button>
-    <button class="btn pink" onclick="doRegister()">✨ CREATE ACCOUNT</button></div>
-    <p class="small mt">New accounts start with 60K coins, 12K gems, 130 tickets and 3 heroes.</p>
+    <button class="btn play" onclick="${authMode==="login"?"doLogin()":"doRegister()"}">PLAY!</button>
+    <p class="small mt center">New accounts start with 60K coins, 12K gems, 130 tickets and 3 heroes.</p>
   </div>
-  ${saved.length?`<div class="card"><h2>🔄 Switch account</h2>
+  ${saved.length?`<div class="card"><h2>Switch account</h2>
     ${saved.map(a=>`<div class="list-row"><div class="avatar">${avatarHTML(a)}</div>
       <div class="grow"><b>${esc(a.username)}</b><div class="small">Tap to switch (password needed)</div></div>
       <button class="btn small cyan noflex" onclick="prefillLogin('${esc(a.username)}')">Switch</button></div>`).join("")}
@@ -658,14 +910,14 @@ function prefillLogin(u){ $("#auth-user").value=u; $("#auth-pass").focus(); wind
 function authError(e){ const el=$("#auth-err"); if(el){el.style.display="block";
   el.textContent="⚠️ "+String(e.message||e).replace("Firebase: ","");} }
 async function doRegister(){ try{ await registerAccount($("#auth-user").value,$("#auth-pass").value);
-  await loadMeta(); tab="home"; render(); toast("Welcome, "+me.username+"! 🎉"); }catch(e){ authError(e); } }
+  await loadMeta(); tab="story"; render(); toast("Welcome, "+me.username+"! 🎉"); }catch(e){ authError(e); } }
 async function doLogin(){ try{ await loginAccount($("#auth-user").value,$("#auth-pass").value);
-  await loadMeta(); tab="home"; render(); toast("Welcome back, "+me.username+"!"); }catch(e){ authError(e); } }
+  await loadMeta(); tab="story"; render(); toast("Welcome back, "+me.username+"!"); }catch(e){ authError(e); } }
 async function doLogout(){ save(true); await auth.signOut(); me=null; uid=null; render(); }
 async function switchTo(username){
   const pass=prompt("Password for "+username+":"); if(pass===null) return;
   try{ save(true); await auth.signOut(); await loginAccount(username,pass); await loadMeta();
-    tab="profile"; render(); toast("Switched to "+me.username); }
+    tab="account"; render(); toast("Switched to "+me.username); }
   catch(e){ toast("⚠️ "+String(e.message||e)); render(); }
 }
 
@@ -674,35 +926,39 @@ function stageInfo(n){ const ch=Math.floor((n-1)/5), s=((n-1)%5)+1;
   return {n,chapter:ch+1,stage:s,boss:s===5,name:CHAPTERS[ch]+" "+(ch+1)+"-"+s}; }
 function renderHome(v){
   const unlocked=me.story.unlocked||1;
+  const maxChapter=Math.min(5,Math.floor((unlocked-1)/5));
+  if(chapterSel>maxChapter) chapterSel=maxChapter;
+  const ch=chapterSel, mech=CHAPTER_MECH[ch];
+  const teamHeroes=me.team.map(id=>me.heroes.find(h=>h.id===id)).filter(Boolean);
   let stages="";
-  for(let ch=0;ch<6;ch++){
-    stages+=`<h3>Chapter ${ch+1}: ${CHAPTERS[ch]}</h3>`;
-    for(let s=1;s<=5;s++){ const n=ch*5+s, info=stageInfo(n), stars=me.story.stars[n]||0;
-      stages+=`<button class="stage-btn" ${n>unlocked?"disabled":""} onclick="startStoryStage(${n})">
-        <span style="font-size:20px">${info.boss?"👹":"⚔️"}</span>
-        <span style="flex:1">${info.name}${info.boss?" — BOSS":""}<br>
-        <span class="small">Enemy power ~${fmt(stageEnemyPower(n))} · Rewards 🪙${fmt(800*n)} 🎟️${1+Math.floor(n/3)}</span></span>
-        <span class="st">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span></button>`;
-    }
+  for(let s2=1;s2<=5;s2++){ const n=ch*5+s2, info=stageInfo(n), stars=me.story.stars[n]||0;
+    stages+=`<button class="stage-btn" ${n>unlocked?"disabled":""} onclick="startStoryStage(${n})">
+      <span style="font-size:20px">${info.boss?"👹":"⚔️"}</span>
+      <span style="flex:1"><b>Stage ${ch+1}-${s2}${info.boss?" — BOSS":""}</b><br>
+      <span class="small">Enemy power ~${fmt(stageEnemyPower(n))} · Rewards 🪙${fmt(800*n)} 🎟️${1+Math.floor(n/3)}<br>
+      Drops: ${dropTableText(stageDropTable(n))}</span></span>
+      <span class="st">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span></button>`;
   }
+  const autoBtn=(k,label)=>`<button class="btn small ${me[k]?"green":"dark"}" onclick="toggleSetting('${k}')">${label} ${me[k]?"ON":"OFF"}</button>`;
   v.innerHTML=`
-  <div class="profile-banner" style="${bannerStyle(me)}">
-    <div class="pfp-big">${avatarHTML(me)}</div>
-    <div style="position:absolute;right:12px;bottom:10px;text-align:right;text-shadow:2px 2px 0 #000">
-      <div style="font-weight:900;font-size:20px">${esc(me.username)} ${me.role==="owner"?"👑":""}</div>
-      <div class="small" style="color:#fff">${esc(me.title||"")} · Team PWR ${fmt(teamPower(me))}</div></div>
-  </div>
-  <div class="card"><h2>⚙️ Battle settings</h2>
-    <div class="toggle"><span>⏩ Auto Next<br><span class="small">Win → next stage automatically</span></span>
-      <button class="switch ${me.autoNext?"on":""}" onclick="toggleSetting('autoNext')"></button></div>
-    <div class="toggle"><span>🔁 Auto Retry / Farm<br><span class="small">Replay same stage for loot</span></span>
-      <button class="switch ${me.autoRetry?"on":""}" onclick="toggleSetting('autoRetry')"></button></div>
-    <div class="toggle"><span>💥 Auto Ability<br><span class="small">Fire hero abilities when charged</span></span>
-      <button class="switch ${me.autoAbility?"on":""}" onclick="toggleSetting('autoAbility')"></button></div>
-    <div class="row"><button class="btn cyan" onclick="openSpeedShop()">🏎️ Speed Shop (max ${me.speedUnlock}x)</button>
-    <button class="btn pink" onclick="goTab('summon')">✨ Summon</button></div>
-  </div>
-  <div class="card"><h2>📖 Story Mode</h2>${stages}</div>`;
+  <div class="card"><h2>Story</h2>
+    <div class="chapter-chips">${CHAPTERS.map((c,i)=>
+      `<button class="${i===ch?"on":""}" ${i>maxChapter?"disabled":""} onclick="chapterSel=${i};render()">CH ${i+1}</button>`).join("")}</div>
+    <div class="mech-box"><h3>Chapter ${ch+1}: ${CHAPTERS[ch]}</h3>
+      <p class="small" style="color:var(--ink)"><b class="gold">📋 ${mech.name}:</b> ${esc(mech.desc)}</p>
+      <div class="small">💥 Weak: ${typeTagsHTML(mech.weak)} · 🛡️ Resists: ${typeTagsHTML(mech.resist)} · 👥 Bring: ${typeTagsHTML(mech.recommend)}</div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      ${autoBtn("autoNext","AUTO NEXT")}${autoBtn("autoRetry","AUTO RETRY")}${autoBtn("autoAbility","AUTO ABILITY")}
+    </div>
+    <div class="team-row">${teamHeroes.length?teamHeroes.map(h=>
+      `<div class="slot"><canvas class="pixel" data-char="${h.charId}" data-shiny="${h.shiny?1:0}" data-evo="${h.evolved?1:0}"></canvas>
+       <div class="nm2">${esc(CHARACTERS[h.charId].name)}</div></div>`).join("")
+      :'<span class="small">No team yet — build one in the Team tab</span>'}</div>
+    ${stages}
+    <div class="row"><button class="btn cyan" onclick="openSpeedShop()">Speed Shop (max ${me.speedUnlock}x)</button>
+    <button class="btn pink" onclick="goTab('summon')">Summon</button></div>
+  </div>`;
 }
 function toggleSetting(k){ me[k]=!me[k]; save(); render(); }
 function stageEnemyPower(n){ return Math.round(600*Math.pow(1.32,n)); }
@@ -712,14 +968,47 @@ const DIALOGUE=[
  ["Kaito","Whatever it is, it picked the wrong team."],
  ["???","You dare enter my domain, little heroes?"],
  ["Ren","We didn't come this far to run. ATTACK!"]];
+function mechForCtx(ctx){
+  if(!ctx) return null;
+  if(ctx.type==="story"){ const m=CHAPTER_MECH[Math.floor((ctx.stage-1)/5)];
+    return {...m, boss:ctx.stage%5===0}; }
+  if(ctx.type==="event") return EVENT_MECH[ctx.eventId]||null;
+  if(ctx.type==="raid"){ const r=raidBoss(ctx.raidId);
+    return {name:r.mechName,desc:r.desc,weak:r.weak,resist:r.resist,recommend:r.recommend,boss:true}; }
+  return null;
+}
+function mechBoxHTML(mech, ctx){
+  if(!mech) return `<div class="mech-box"><h3>📋 Stage info</h3><p class="small">No special mechanics here. Just win!</p></div>`;
+  const teamTypes=new Set();
+  (me?me.team:[]).forEach(id=>{ const h=(me.heroes||[]).find(h=>h.id===id);
+    if(h) charTypes(h.charId).forEach(t=>teamTypes.add(t)); });
+  const rec=(mech.recommend||[]).map(t=>
+    `<span class="tag">${teamTypes.has(t)?"✅":"❌"} ${(TYPE_INFO[t]||{}).icon||""} ${t}</span>`).join("");
+  let drops="";
+  if(ctx&&ctx.type==="story") drops=`<div class="small">🎁 Drops: ${dropTableText(stageDropTable(ctx.stage))} · gear 55%</div>`;
+  if(ctx&&ctx.type==="event") drops=`<div class="small">🎁 Drops: ${dropTableText(eventDropTable(ctx.eventId,ctx.stage))} · gear 50%</div>`;
+  if(ctx&&ctx.type==="raid"){ const r=raidBoss(ctx.raidId);
+    drops=`<div class="small">🎁 Win: 💎${r.win.gems} · ${Object.keys(r.win.items).map(k=>(ITEMS[k]||k)+" x"+r.win.items[k]).join(" · ")}${(r.win.chance||[]).map(c=>" · "+(ITEMS[c.item]||c.item)+" ("+c.chance+"%)").join("")}<br>Loss: gems by damage dealt + Evolution Stone x2</div>`; }
+  return `<div class="mech-box"><h3>📋 ${esc(mech.name)}${mech.boss?" · BOSS":""}</h3>
+   <p class="small" style="color:var(--ink)">${esc(mech.desc)}</p>
+   ${mech.boss&&ctx&&ctx.type==="story"?'<p class="small">👹 Boss ENRAGES under 30% HP (+50% damage) — finish it fast!</p>':""}
+   <div class="small">💥 Weak to (1.5x): ${typeTagsHTML(mech.weak)||"—"}</div>
+   <div class="small">🛡️ Resists (0.5x): ${typeTagsHTML(mech.resist)||"—"}</div>
+   <div class="small">👥 Bring these types: ${rec||"any"} <span class="small">(✅ = on your team now)</span></div>
+   ${drops}</div>`;
+}
 function startStoryStage(n){
   const info=stageInfo(n);
-  if(info.boss||n===1){
-    openModal(`<h2 style="margin-top:0">📖 ${info.name}</h2>
-    ${DIALOGUE.map(d=>`<div class="list-row"><div class="grow"><b class="gold">${esc(d[0])}:</b> ${esc(d[1])}</div></div>`).join("")}
-    <div class="row mt"><button class="btn dark" onclick="closeModal()">Back</button>
-    <button class="btn pink" onclick="closeModal();startBattle({type:'story',stage:${n}})">⚔️ FIGHT</button></div>`);
-  } else startBattle({type:"story",stage:n});
+  const mech=mechForCtx({type:"story",stage:n});
+  const kinds=["Slime","Goblin","Skeleton","Dark Knight","Dragon"];
+  const enemyLine=info.boss?CHAPTERS[info.chapter-1]+" Boss + 2 minions":
+    kinds.slice(0,Math.min(5,2+Math.floor(n/4))).join(", ");
+  openModal(`<h2 style="margin-top:0">📖 ${info.name}${info.boss?" — BOSS":""}</h2>
+  ${(info.boss||n===1)?DIALOGUE.map(d=>`<div class="list-row"><div class="grow"><b class="gold">${esc(d[0])}:</b> ${esc(d[1])}</div></div>`).join(""):""}
+  <p class="small">👾 Enemies: ${enemyLine} · Enemy power ~${fmt(stageEnemyPower(n))}</p>
+  ${mechBoxHTML(mech,{type:"story",stage:n})}
+  <div class="row mt"><button class="btn dark" onclick="closeModal()">Back</button>
+  <button class="btn pink" onclick="closeModal();startBattle({type:'story',stage:${n}})">⚔️ FIGHT</button></div>`);
 }
 function openSpeedShop(){
   const rows=SPEED_TIERS.map(t=>{
@@ -755,7 +1044,7 @@ function renderSummon(v){
   v.innerHTML=`<div class="card"><h2>✨ Summon</h2>
     <div class="tabs">${Object.keys(BANNERS).map(id=>
       `<button class="${bannerSel===id?"on":""}" onclick="bannerSel='${id}';render()">${BANNERS[id].name.replace(" Banner","")}</button>`).join("")}</div>
-    <div class="banner-art" style="background:linear-gradient(160deg,${b.color}33,#1d1145)">
+    <div class="banner-art" style="background:#2e2560;border-top:10px solid ${b.color}">
       ${fc?`<canvas class="pixel" data-char="${fc.id}"></canvas>
       <div class="bt">${esc(fc.name)}</div><span class="rar r-${fc.rarity}">${fc.rarity.toUpperCase()}</span>
       <div class="small" style="color:#fff">Featured · ${esc(fc.element)} · Ability: ${esc(fc.ability)}</div>`
@@ -777,9 +1066,10 @@ function renderSummon(v){
     </div></div>
   <div class="card"><h2>📚 Hero roster</h2><div class="grid">
     ${CHAR_LIST.map(c=>{const owned=me.heroes.find(h=>h.charId===c.id);
-      return `<div class="hero-card glow-${c.rarity}" style="${owned?"":"opacity:.55"}">
+      return `<div class="hero-card tint-${c.rarity} glow-${c.rarity}" style="${owned?"":"opacity:.55"}">
       <canvas class="pixel" data-char="${c.id}"></canvas><div class="hn">${esc(c.name)}</div>
       <span class="rar r-${c.rarity}">${c.rarity.toUpperCase()}</span>
+      <div>${typeTagsHTML(charTypes(c.id))}</div>
       <div class="meta">${owned?"Owned x"+me.heroes.filter(h=>h.charId===c.id).length:"Not owned"}</div></div>`;}).join("")}
   </div></div>`;
 }
@@ -876,10 +1166,20 @@ function renderTeam(v){
     ${me.gear.length?me.gear.map(g=>gearRowHTML(g)).join(""):'<p class="small">No gear yet — clear stages for drops!</p>'}
   </div>
   <div class="card"><h2>🧬 Evolution Items</h2>
-    ${Object.keys(ITEMS).map(k=>`<span class="pill">${ITEMS[k]}: ${me.inventory[k]||0}</span>`).join("")}
-    <p class="small">Shards: ${Object.keys(me.inventory).filter(k=>k.startsWith("shard_"))
-      .map(k=>esc((CHARACTERS[k.slice(6)]||{}).name||k)+" x"+me.inventory[k]).join(", ")||"none"}</p>
+    <p class="small">Tap an item to see where it drops 👇</p>
+    ${Object.keys(ITEMS).map(k=>`<button class="pill" onclick="openItemInfo('${k}')">${ITEMS[k]}: ${me.inventory[k]||0} ℹ️</button>`).join("")}
+    <p class="small">Shards (tap for info): ${Object.keys(me.inventory).filter(k=>k.startsWith("shard_"))
+      .map(k=>`<button class="pill" onclick="openItemInfo('${k}')">${esc((CHARACTERS[k.slice(6)]||{}).name||k)} shard x${me.inventory[k]}</button>`).join(" ")||"none yet"}</p>
   </div>`;
+}
+function openItemInfo(key, backHeroId){
+  const name=key.startsWith("shard_")?((CHARACTERS[key.slice(6)]||{}).name||key)+" Shard":(ITEMS[key]||key);
+  openModal(`<h2 style="margin-top:0">🧬 ${esc(name)}</h2>
+   <p><span class="pill">You have: ${me.inventory[key]||0}</span></p>
+   <p class="small" style="color:var(--ink)">${esc(ITEM_USE[key]||"Evolution material.")}</p>
+   <h3>📍 Where it drops</h3>
+   ${itemSources(key).map(l=>`<div class="list-row"><div class="grow">${esc(l)}</div></div>`).join("")}
+   <button class="btn dark big mt" onclick="${backHeroId?`openHero('${backHeroId}')`:"closeModal();render()"}">Close</button>`);
 }
 function teamAdd(id){ if(me.team.length>=5) return toast("Team is full (5)");
   if(!me.team.includes(id)) me.team.push(id); save(); render(); }
@@ -928,6 +1228,8 @@ function openHero(id){
      <h2 style="margin:4px 0">${esc(h.evolved?c.evoName:c.name)}</h2>
      <span class="rar r-${c.rarity}">${c.rarity.toUpperCase()}</span>
      <span class="pill">${esc(c.element)}</span><span class="pill">Lv ${h.level}</span><span class="pill">${"★".repeat(h.stars||0)||"☆"}</span>
+     <div>${typeTagsHTML(charTypes(c.id))}</div>
+     <div class="small">${charTypes(c.id).map(t=>esc((TYPE_INFO[t]||{}).desc||"")).join(" ")}</div>
    </div>
    <div class="kv"><span>❤️ HP</span><b>${fmt(s.hp)}</b></div>
    <div class="kv"><span>⚔️ ATK</span><b>${fmt(s.atk)}</b></div>
@@ -938,6 +1240,8 @@ function openHero(id){
    <p class="small">${["Epic","Legendary","Mythic","Ultra","Limited"].includes(c.rarity)?
      "Activatable in battle — tap when the charge bar is full. Type: "+c.abilityType+"." :
      "Basic attacks only. Epic+ heroes get activatable abilities."}</p>
+   ${passiveOf(c.id)?`<h3>🌟 Passive: ${esc(passiveOf(c.id).name)}</h3>
+   <p class="small" style="color:var(--ink)">${esc(passiveOf(c.id).desc)}</p>`:""}
    <h3>🧬 Trait: ${esc(trait.name)} (${trait.tier})</h3>
    <p class="small">${esc(trait.desc)} · Reroll tokens: 🔀 ${me.rerolls}</p>
    <div class="row"><button class="btn cyan" onclick="rerollTrait('${h.id}')">🔀 Reroll (1)</button>
@@ -954,11 +1258,17 @@ function openHero(id){
    }).join("")}
    <h3>🌟 Evolution ${h.evolved?"— EVOLVED ✅":"→ "+esc(c.evoName)}</h3>
    ${h.evolved?'<p class="small">This hero has reached their evolved form.</p>':`
-   <p class="small">Needs: Evolution Stone x${evo.req.stones} (have ${me.inventory.evo_stone||0})
-   ${evo.req.core?"· Element Core x"+evo.req.core+" (have "+(me.inventory.element_core||0)+")":""}
-   ${evo.req.rare?"· Rare Core x"+evo.req.rare+" (have "+(me.inventory.rare_core||0)+")":""}
-   ${evo.req.shards?"· "+esc(c.name)+" shards x"+evo.req.shards+" (have "+(me.inventory["shard_"+c.id]||0)+")":""}
-   · 🪙${fmt(evo.req.coins)} · Lv ${evo.req.level}+</p>
+   <p class="small">Tap an item to see where it drops 👇</p>
+   <div>
+   <button class="pill" onclick="openItemInfo('evo_stone','${h.id}')">Evolution Stone x${evo.req.stones} (have ${me.inventory.evo_stone||0}) ℹ️</button>
+   ${evo.req.core?`<button class="pill" onclick="openItemInfo('element_core','${h.id}')">Element Core x${evo.req.core} (have ${me.inventory.element_core||0}) ℹ️</button>`:""}
+   ${evo.req.rare?`<button class="pill" onclick="openItemInfo('rare_core','${h.id}')">Rare Core x${evo.req.rare} (have ${me.inventory.rare_core||0}) ℹ️</button>`:""}
+   ${evo.req.shards?`<button class="pill" onclick="openItemInfo('shard_${c.id}','${h.id}')">${esc(c.name)} shards x${evo.req.shards} (have ${me.inventory["shard_"+c.id]||0}) ℹ️</button>`:""}
+   <span class="pill">🪙${fmt(evo.req.coins)}</span><span class="pill">Lv ${evo.req.level}+</span></div>
+   <div class="mech-box"><h3>📍 Where to farm these</h3>
+   ${["evo_stone",evo.req.core?"element_core":null,evo.req.rare?"rare_core":null,evo.req.shards?"shard_"+c.id:null].filter(Boolean)
+     .map(k=>`<div class="small"><b class="gold">${esc(k.startsWith("shard_")?c.name+" Shard":ITEMS[k])}:</b><br>${itemSources(k).map(esc).join("<br>")}</div>`).join("")}
+   </div>
    ${evo.ok?`<button class="btn pink big" onclick="evolveHero('${h.id}')">🌟 EVOLVE!</button>`
      :`<p class="small">Missing: ${evo.missing.join(", ")}</p>
        <button class="btn big" disabled>EVOLVE</button>`}`}
@@ -1023,12 +1333,30 @@ function makeGear(stageN){
 let battle=null, farmSession={runs:0,coins:0,gems:0,tickets:0,gear:0};
 function enemyTeamFor(ctx){
   const kinds=["slime","goblin","skeleton","darkknight","dragon"];
-  if(ctx.type==="raid") return [{name:"VOID DRAGON",kind:"voiddragon",boss:true,
-    hp:250000,atk:900,def:120}];
+  const mech=mechForCtx(ctx);
+  const tag=e=>{ e.types=e.types||ENEMY_TYPES[e.kind]||["Physical"];
+    if(mech){ e.weak=mech.weak; e.resist=mech.resist; } return e; };
+  if(ctx.type==="raid"){
+    const r=raidBoss(ctx.raidId);
+    const list=[tag({name:r.name,kind:r.kind,boss:true,isRaidBoss:true,raidId:r.id,
+      hp:r.hp,atk:r.atk,def:r.def})];
+    if(r.id==="frost_lich"){
+      list.push(tag({name:"Frost Totem",kind:"totem",totem:true,noAttack:true,hp:45000,atk:1,def:40}));
+      list.push(tag({name:"Frost Totem",kind:"totem",totem:true,noAttack:true,hp:45000,atk:1,def:40}));
+      list[0].guardedByTotems=true;
+    }
+    if(r.id==="ember_titan") list[0].reflectPhys=0.30;
+    if(r.id==="crimson_golem") list[0].bloodShield=true;
+    if(r.id==="void_dragon") list[0].enrageBelow=0.25;
+    if(r.id==="tempest_wyrm") list[0].enrageTimer=450;
+    return list;
+  }
   if(ctx.type==="arena"){
-    return ctx.opponentHeroes.map(h=>{ const s=heroStats(h,ctx.opponentGear||[]);
-      return {name:CHARACTERS[h.charId].name,kind:"darkknight",charId:h.charId,
-        shiny:h.shiny,evolved:h.evolved,hp:s.hp,atk:s.atk,def:s.def,heroRef:h}; });
+    return ctx.opponentHeroes.map(h=>{ const st=heroStats(h,ctx.opponentGear||[]);
+      return tag({name:CHARACTERS[h.charId].name,kind:"darkknight",charId:h.charId,
+        types:charTypes(h.charId),passive:passiveOf(h.charId),
+        shiny:h.shiny,evolved:h.evolved,hp:st.hp,atk:st.atk,def:st.def,
+        crit:st.crit,lifesteal:st.lifesteal,heroRef:h}); });
   }
   const n=ctx.stage||1, info=ctx.type==="story"?stageInfo(n):null;
   const count=info&&info.boss?3:Math.min(5,2+Math.floor(n/4));
@@ -1036,28 +1364,56 @@ function enemyTeamFor(ctx){
   const list=[];
   for(let i=0;i<count;i++){
     const boss=info&&info.boss&&i===0;
-    list.push({name:boss?CHAPTERS[info.chapter-1]+" Boss":["Slime","Goblin","Skeleton","Dark Knight","Dragon"][i%5],
+    list.push(tag({name:boss?CHAPTERS[info.chapter-1]+" Boss":["Slime","Goblin","Skeleton","Dark Knight","Dragon"][i%5],
       kind:boss?"dragon":kinds[(n+i)%kinds.length],boss,
-      hp:Math.round(base*(boss?2.6:0.55)),atk:Math.round(base*0.055*(boss?1.7:1)),def:Math.round(base*0.02)});
+      enrageBelow:boss?0.30:0,
+      hp:Math.round(base*(boss?2.6:0.55)),atk:Math.round(base*0.055*(boss?1.7:1)),def:Math.round(base*0.02)}));
   }
   return list;
+}
+function applyPassive(f){
+  const ps=f.passive; f.shieldHp=0; f.dotAmp=0; f.reflect=0; f.chargeRate=1;
+  if(!ps) return;
+  if(ps.kind==="crit") f.crit=(f.crit||5)+ps.value;
+  else if(ps.kind==="lifesteal") f.lifesteal=(f.lifesteal||0)+ps.value;
+  else if(ps.kind==="shield") f.shieldHp=Math.round(f.maxHp*ps.value);
+  else if(ps.kind==="speed") f.speed=(f.speed||1)*(1+ps.value);
+  else if(ps.kind==="cooldown") f.chargeRate=1+ps.value;
+  else if(ps.kind==="bossDmg") f.bossDmg=(f.bossDmg||0)+ps.value;
+  else if(ps.kind==="dotAmp") f.dotAmp=ps.value;
+  else if(ps.kind==="reflect") f.reflect=ps.value;
+  // revive / auraAtk / healAura handled in tick + team setup
 }
 function startBattle(ctx){
   const teamHeroes=me.team.map(id=>me.heroes.find(h=>h.id===id)).filter(Boolean);
   if(!teamHeroes.length) return toast("⚠️ Build a team first (Team tab)");
   const fighters=teamHeroes.map((h,i)=>{ const s=heroStats(h,me.gear);
-    return {side:"ally",hero:h,charId:h.charId,name:CHARACTERS[h.charId].name,
+    const f={side:"ally",hero:h,charId:h.charId,name:CHARACTERS[h.charId].name,
+      types:charTypes(h.charId),passive:passiveOf(h.charId),dots:{},
       hp:s.hp,maxHp:s.hp,atk:s.atk,def:s.def,crit:s.crit,lifesteal:s.lifesteal,
-      speed:s.speed,cdCut:s.cdCut,bossDmg:s.bossDmg,charge:0,timer:Math.random()*0.6,idx:i,alive:true}; });
-  const foes=enemyTeamFor(ctx).map((e,i)=>({side:"enemy",...e,maxHp:e.hp,crit:5,lifesteal:0,
-    speed:1,cdCut:0,bossDmg:0,charge:0,timer:0.4+Math.random()*0.8,idx:i,alive:true}));
-  battle={ctx,fighters,foes,speed:Math.min(me.speedUnlock,10),frame:0,over:false,damageDealt:0,
+      speed:s.speed,cdCut:s.cdCut,bossDmg:s.bossDmg,charge:0,timer:Math.random()*0.6,idx:i,alive:true};
+    applyPassive(f); return f; });
+  const foes=enemyTeamFor(ctx).map((e,i)=>{ const f={side:"enemy",dots:{},...e,maxHp:e.hp,
+    crit:e.crit||5,lifesteal:e.lifesteal||0,
+    speed:1,cdCut:0,bossDmg:0,charge:0,timer:0.4+Math.random()*0.8,idx:i,alive:true};
+    applyPassive(f); return f; });
+  const mech=mechForCtx(ctx);
+  // team auras + stage hazards that apply at battle start
+  const aura=fighters.reduce((sum,f)=>sum+(f.passive&&f.passive.kind==="auraAtk"?f.passive.value:0),0);
+  if(aura) fighters.forEach(f=>f.atk=Math.round(f.atk*(1+aura)));
+  if(mech&&mech.hazard==="chill") fighters.forEach(f=>f.speed*=0.8);
+  if(mech&&mech.hazard==="gravity") fighters.forEach(f=>f.speed*=0.85);
+  if(mech&&mech.hazard==="voidatk") foes.forEach(f=>f.atk=Math.round(f.atk*1.3));
+  if(mech&&mech.hazard==="evade") foes.forEach(f=>f.evadePhys=0.25);
+  battle={ctx,fighters,foes,mech,speed:Math.min(me.speedUnlock,10),frame:0,step:0,over:false,
+    paused:false,damageDealt:0,shieldBrokenUntil:0,addsSpawned:0,enrageToasted:false,
     title:ctx.type==="story"?stageInfo(ctx.stage).name:ctx.type==="event"?ctx.eventName+" Stage "+ctx.stage:
-      ctx.type==="arena"?"Arena vs "+ctx.opponentName:"Void Dragon Raid"};
+      ctx.type==="arena"?"Arena vs "+ctx.opponentName:raidBoss(ctx.raidId).name+" Raid"};
   const el=$("#battle"); el.classList.add("open");
   el.innerHTML=`
    <div class="battle-top">
      <b style="flex:1;text-shadow:2px 2px 0 #000">⚔️ ${esc(battle.title)}</b>
+     <button class="btn small cyan" onclick="openBattleMenu()">📋 MENU</button>
      <button class="btn small dark" onclick="cycleSpeed()">${battle.speed}x ▶</button>
      <button class="btn small ${me.autoNext?"green":"dark"}" onclick="battleToggle('autoNext')">AUTO NEXT ${me.autoNext?"ON":"OFF"}</button>
      <button class="btn small ${me.autoRetry?"green":"dark"}" onclick="battleToggle('autoRetry')">AUTO RETRY ${me.autoRetry?"ON":"OFF"}</button>
@@ -1082,6 +1438,28 @@ function cycleSpeed(){
 }
 function fleeBattle(){ if(battle) clearInterval(battle.timer); battle=null;
   $("#battle").classList.remove("open"); $("#battle").innerHTML=""; render(); }
+function openBattleMenu(){
+  if(!battle||battle.over) return;
+  battle.paused=true;
+  const foeLines=battle.foes.map(f=>`<div class="list-row"><div class="grow">
+    <b>${esc(f.name)}</b>${f.boss?" 👹":""} ${typeTagsHTML(f.types)}
+    <div class="small">${f.alive?fmt(Math.max(0,Math.round(f.hp)))+" / "+fmt(f.maxHp)+" HP":"💀 Dead"}${f.shieldHp>0?" · 🛡️ shield "+fmt(f.shieldHp):""}${dotText(f)?" · "+dotText(f):""}</div></div></div>`).join("");
+  const teamLines=battle.fighters.map(f=>`<div class="list-row"><div class="grow">
+    <b>${esc(f.name)}</b> ${typeTagsHTML(f.types)}
+    <div class="small">${f.passive?"🌟 "+esc(f.passive.name)+" — "+esc(f.passive.desc):"No passive"}${f.alive?"":" · 💀 Dead"}</div></div></div>`).join("");
+  openModal(`<h2 style="margin-top:0">📋 ${esc(battle.title)} — paused</h2>
+   ${mechBoxHTML(battle.mech,battle.ctx)}
+   <h3>👾 Enemies here</h3>${foeLines}
+   <h3>🛡️ Your team</h3>${teamLines}
+   <button class="btn green big mt" onclick="closeBattleMenu()">▶ BACK TO BATTLE</button>`);
+}
+function closeBattleMenu(){ closeModal(); if(battle) battle.paused=false; }
+function dotText(f){
+  const parts=[];
+  for(const t in f.dots||{}) if(f.dots[t].stacks>0)
+    parts.push((TYPE_INFO[t]||{}).icon+"x"+f.dots[t].stacks);
+  return parts.join(" ");
+}
 function renderBattle(){
   if(!battle) return;
   const stage=$("#battle-stage"); if(!stage) return;
@@ -1094,9 +1472,10 @@ function renderBattle(){
     const sprite=f.side==="ally"||f.charId
       ?`<canvas class="pixel" data-char="${f.charId}" data-shiny="${f.hero&&f.hero.shiny||f.shiny?1:0}" data-evo="${f.hero&&f.hero.evolved||f.evolved?1:0}"></canvas>`
       :`<canvas class="pixel" data-enemy="${f.kind}" data-boss="${f.boss?1:0}"></canvas>`;
-    return `<div class="fighter" style="${pos(f,i)};opacity:${f.alive?1:0.25};filter:${f.alive?"":"grayscale(1)"}">
+    return `<div class="fighter ${f.justAttacked?"attacking":""}" style="${pos(f,i)};opacity:${f.alive?1:0.25};filter:${f.alive?"":"grayscale(1)"}">
       <div class="fn">${esc(f.name)}${f.hero&&f.hero.serial?" #"+f.hero.serial:""}</div>
-      <div class="hpbar"><i style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></i></div>${sprite}</div>`;
+      <div class="hpbar"><i style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></i></div>
+      <div class="dotline">${f.shieldHp>0?"🛡️"+fmt(f.shieldHp)+" ":""}${dotText(f)}</div>${sprite}</div>`;
   }).join("");
   hydrateSprites(stage);
   // animate frames
@@ -1120,27 +1499,96 @@ function renderBattle(){
   }).join("");
   const top=$("#battle .battle-top");
   if(top) top.innerHTML=`<b style="flex:1;text-shadow:2px 2px 0 #000">⚔️ ${esc(battle.title)}</b>
+     <button class="btn small cyan" onclick="openBattleMenu()">📋 MENU</button>
      <button class="btn small dark" onclick="cycleSpeed()">${battle.speed}x ▶</button>
      <button class="btn small ${me.autoNext?"green":"dark"}" onclick="battleToggle('autoNext')">AUTO NEXT ${me.autoNext?"ON":"OFF"}</button>
      <button class="btn small ${me.autoRetry?"green":"dark"}" onclick="battleToggle('autoRetry')">AUTO RETRY ${me.autoRetry?"ON":"OFF"}</button>
      <button class="btn small red" onclick="fleeBattle()">Flee</button>`;
 }
-function dealDamage(att,def,mult){
+function floater(def,text,color){
+  const stage=$("#battle-stage"); if(!stage) return;
+  const d=document.createElement("div"); d.className="dmg"; d.textContent=text;
+  if(color) d.style.color=color;
+  d.style.left=(def.side==="enemy"?62:22)+Math.random()*14+"%";
+  d.style.bottom=(38+Math.random()*26)+"%"; stage.appendChild(d);
+  setTimeout(()=>d.remove(),820);
+}
+function checkDeath(f){
+  if(f.hp>0||!f.alive) return;
+  if(f.passive&&f.passive.kind==="revive"&&!f.revived){
+    f.revived=true; f.hp=Math.round(f.maxHp*f.passive.value); f.dots={};
+    floater(f,"🌟 REVIVE!","#52ff8f"); return;
+  }
+  f.hp=0; f.alive=false;
+}
+function rawDamage(def,amt,source){
+  if(!def.alive||amt<=0) return 0;
+  let left=amt;
+  if(def.shieldHp>0){ const absorbed=Math.min(def.shieldHp,left);
+    def.shieldHp-=absorbed; left-=absorbed; }
+  def.hp-=left;
+  if(source&&source.side==="ally") battle.damageDealt+=amt;
+  checkDeath(def);
+  return amt;
+}
+function typeMultiplier(att,def){
+  let best=1;
+  for(const t of att.types||["Physical"]){
+    let m=1;
+    if((def.weak||[]).includes(t)) m=1.5;
+    else if((def.resist||[]).includes(t)&&t!=="Cosmic") m=0.5;
+    if(m>best||best===1&&m<1) best=m;
+    if(best===1.5) break;
+  }
+  return best;
+}
+function dealDamage(att,def,mult,opts){
+  opts=opts||{};
+  if(!def.alive) return 0;
+  const primary=(att.types||["Physical"])[0];
+  if(def.evadePhys&&primary==="Physical"&&Math.random()<def.evadePhys){
+    floater(def,"MISS","#c9b8ff"); return 0;
+  }
   let dmg=att.atk*(mult||1)*(0.9+Math.random()*0.25);
   if(def.boss&&att.bossDmg) dmg*=1+att.bossDmg/100;
+  const tm=typeMultiplier(att,def); dmg*=tm;
+  if(att.enrageBelow&&att.hp<att.maxHp*att.enrageBelow) dmg*=att.enrageBelow<=0.25?1.6:1.5;
+  if(att.enrageTimer&&battle.step>att.enrageTimer) dmg*=2;
+  // raid mechanics that reduce direct damage
+  if(def.bloodShield&&battle.step>=battle.shieldBrokenUntil) dmg*=0.1;
+  if(def.guardedByTotems&&battle.foes.some(f=>f.totem&&f.alive)) dmg*=0.1;
   const crit=Math.random()*100<(att.crit||5);
   if(crit) dmg*=1.8;
   dmg=Math.max(1,Math.round(dmg-def.def*0.35));
-  def.hp-=dmg;
-  if(att.side==="ally") battle.damageDealt+=dmg;
-  if(att.lifesteal) att.hp=Math.min(att.maxHp,att.hp+dmg*att.lifesteal/100);
-  if(def.hp<=0){ def.hp=0; def.alive=false; }
-  const stage=$("#battle-stage");
-  if(stage){ const d=document.createElement("div"); d.className="dmg";
-    d.textContent=(crit?"CRIT ":"")+"-"+fmt(dmg);
-    d.style.left=(def.side==="enemy"?62:22)+Math.random()*14+"%";
-    d.style.bottom=(38+Math.random()*26)+"%"; stage.appendChild(d);
-    setTimeout(()=>d.remove(),820); }
+  rawDamage(def,dmg,att);
+  if(att.lifesteal&&att.alive) att.hp=Math.min(att.maxHp,att.hp+dmg*att.lifesteal/100);
+  floater(def,(tm>1?"WEAK ":"")+((crit?"CRIT ":""))+"-"+fmt(dmg),tm>1?"#52ff8f":null);
+  // reflect: ember titan (Physical only) + passive reflect (any)
+  if(!opts.noReflect&&att.alive){
+    let refl=0;
+    if(def.reflectPhys&&primary==="Physical") refl+=dmg*def.reflectPhys;
+    if(def.reflect) refl+=dmg*def.reflect;
+    if(refl>0){ rawDamage(att,Math.round(refl),null); floater(att,"↩️-"+fmt(refl),"#ff8a8a"); }
+  }
+  // damage-over-time stacks from attacker types
+  if(def.alive){
+    for(const t of att.types||[]){
+      if(!DOT_TYPES.includes(t)) continue;
+      if(Math.random()<(opts.ability?0.8:0.6)){
+        def.dots=def.dots||{};
+        const cur=def.dots[t]||{stacks:0,perTick:0};
+        cur.stacks=Math.min(8,cur.stacks+1);
+        cur.perTick=Math.max(cur.perTick,att.atk*0.009*(1+(att.dotAmp||0)));
+        cur.src=att;
+        def.dots[t]=cur;
+        if(def.bloodShield&&t==="Bleed"&&cur.stacks>=8&&battle.step>=battle.shieldBrokenUntil){
+          battle.shieldBrokenUntil=battle.step+100; // 10 seconds
+          def.dots.Bleed={stacks:0,perTick:0};
+          floater(def,"🩸 SHIELD BROKEN!","#ff5252"); toast("🩸 Blood Shield SHATTERED — burst it now!");
+        }
+      }
+    }
+  }
   return dmg;
 }
 function useAbility(i){
@@ -1150,47 +1598,99 @@ function useAbility(i){
   const foes=battle.foes.filter(x=>x.alive), allies=battle.fighters.filter(x=>x.alive);
   const big=["Mythic","Ultra","Limited"].includes(c.rarity);
   if(big) toast("💥 "+c.name+": "+c.ability+"!");
-  if(c.abilityType==="aoe") foes.forEach(t=>dealDamage(f,t,big?3.2:2.2));
-  else if(c.abilityType==="burst"){ const t=foes.sort((a,b)=>a.hp-b.hp)[0]; if(t)dealDamage(f,t,big?5:3.6); }
+  if(c.abilityType==="aoe") foes.forEach(t=>dealDamage(f,t,big?3.2:2.2,{ability:true}));
+  else if(c.abilityType==="burst"){ const t=foes.sort((a,b)=>a.hp-b.hp)[0]; if(t)dealDamage(f,t,big?5:3.6,{ability:true}); }
   else if(c.abilityType==="heal"){ allies.forEach(a=>a.hp=Math.min(a.maxHp,a.hp+a.maxHp*0.35));
-    foes.forEach(t=>dealDamage(f,t,1.2)); }
-  else if(c.abilityType==="stun"){ foes.forEach(t=>{dealDamage(f,t,1.6); t.timer+=2.2;}); }
-  else foes.forEach(t=>dealDamage(f,t,2));
+    foes.forEach(t=>dealDamage(f,t,1.2,{ability:true})); }
+  else if(c.abilityType==="stun"){ foes.forEach(t=>{dealDamage(f,t,1.6,{ability:true}); t.timer+=2.2;}); }
+  else foes.forEach(t=>dealDamage(f,t,2,{ability:true}));
   checkBattleEnd(); renderBattle();
 }
+function battleStep(){
+  battle.step++;
+  const mech=battle.mech;
+  // damage over time (ignores DEF and resistances)
+  for(const f of [...battle.fighters,...battle.foes]){
+    if(!f.alive) continue;
+    for(const t in f.dots||{}){
+      const d=f.dots[t];
+      if(d.stacks>0) rawDamage(f,d.stacks*d.perTick,d.src);
+      if(!f.alive) break;
+    }
+  }
+  // stage hazards + raid auras
+  if(mech&&mech.hazard==="burn")
+    battle.fighters.forEach(f=>{ if(f.alive) rawDamage(f,f.maxHp*0.0004,null); });
+  if(mech&&mech.hazard==="regen")
+    battle.foes.forEach(f=>{ if(f.alive) f.hp=Math.min(f.maxHp,f.hp+f.maxHp*0.0005); });
+  const raidId=battle.ctx.type==="raid"?battle.ctx.raidId:null;
+  if(raidId==="ember_titan")
+    battle.fighters.forEach(f=>{ if(f.alive) rawDamage(f,f.maxHp*0.0005,null); });
+  if(raidId==="frost_lich"){
+    const boss=battle.foes.find(f=>f.isRaidBoss), totems=battle.foes.filter(f=>f.totem&&f.alive).length;
+    if(boss&&boss.alive&&totems) boss.hp=Math.min(boss.maxHp,boss.hp+boss.maxHp*0.0008*totems);
+  }
+  if(raidId==="tempest_wyrm"){
+    if(battle.step%150===0&&battle.addsSpawned<6&&battle.foes.some(f=>f.isRaidBoss&&f.alive)){
+      battle.addsSpawned++;
+      const add={side:"enemy",name:"Storm Spawn",kind:"spawn",types:["Lightning"],
+        weak:["Dark","Poison"],resist:["Lightning"],dots:{},
+        hp:60000,maxHp:60000,atk:500,def:40,crit:5,lifesteal:0,speed:1,cdCut:0,
+        bossDmg:0,charge:0,timer:0.5,idx:battle.foes.length,alive:true,shieldHp:0};
+      battle.foes.push(add); toast("⚡ The Tempest Wyrm summons a Storm Spawn!");
+    }
+    if(battle.step>450&&!battle.enrageToasted){
+      battle.enrageToasted=true; toast("🔥 TEMPEST WYRM ENRAGED — double damage!");
+    }
+  }
+  // heal auras
+  for(const f of battle.fighters){
+    if(f.alive&&f.passive&&f.passive.kind==="healAura")
+      battle.fighters.forEach(a=>{ if(a.alive) a.hp=Math.min(a.maxHp,a.hp+a.maxHp*f.passive.value/10); });
+  }
+  // attacks
+  const all=[...battle.fighters,...battle.foes].filter(f=>f.alive);
+  for(const f of all){
+    if(!f.alive||f.noAttack) continue;
+    f.justAttacked=false;
+    f.timer-=0.1*(f.speed||1);
+    if(f.side==="ally") f.charge=Math.min(100,f.charge+2.6*(1+(f.cdCut||0)/100)*(f.chargeRate||1));
+    if(f.timer<=0){
+      f.timer=0.9+Math.random()*0.5;
+      let targets=(f.side==="ally"?battle.foes:battle.fighters).filter(t=>t.alive);
+      if(!targets.length) break;
+      if(f.side==="ally"){
+        const totems=targets.filter(t=>t.totem);
+        if(totems.length) targets=totems; // kill healing totems first
+      }
+      const t=targets[Math.floor(Math.random()*targets.length)];
+      f.justAttacked=true; dealDamage(f,t,1);
+      if(f.side==="ally") f.charge=Math.min(100,f.charge+9*(f.chargeRate||1));
+    }
+  }
+  if(me.autoAbility){
+    battle.fighters.forEach((f,i)=>{
+      const c=CHARACTERS[f.charId];
+      if(f.alive&&f.charge>=100&&["Epic","Legendary","Mythic","Ultra","Limited"].includes(c.rarity)) useAbility(i);
+    });
+  }
+  checkBattleEnd();
+}
 function battleTick(){
-  if(!battle||battle.over) return;
+  if(!battle||battle.over||battle.paused) return;
   battle.frame++;
   const steps=battle.speed; // each tick = speed combat steps
   for(let s=0;s<steps;s++){
     if(battle.over) break;
-    const all=[...battle.fighters,...battle.foes].filter(f=>f.alive);
-    for(const f of all){
-      f.justAttacked=false;
-      f.timer-=0.1*(f.speed||1);
-      if(f.side==="ally") f.charge=Math.min(100,f.charge+2.6*(1+(f.cdCut||0)/100));
-      if(f.timer<=0){
-        f.timer=0.9+Math.random()*0.5;
-        const targets=(f.side==="ally"?battle.foes:battle.fighters).filter(t=>t.alive);
-        if(!targets.length) break;
-        const t=targets[Math.floor(Math.random()*targets.length)];
-        f.justAttacked=true; dealDamage(f,t,1);
-        if(f.side==="ally") f.charge=Math.min(100,f.charge+9);
-      }
-    }
-    if(me.autoAbility){
-      battle.fighters.forEach((f,i)=>{
-        const c=CHARACTERS[f.charId];
-        if(f.alive&&f.charge>=100&&["Epic","Legendary","Mythic","Ultra","Limited"].includes(c.rarity)) useAbility(i);
-      });
-    }
-    checkBattleEnd();
+    battleStep();
   }
   renderBattle();
 }
 function checkBattleEnd(){
   if(!battle||battle.over) return;
-  if(!battle.foes.some(f=>f.alive)) endBattle(true);
+  const raidBossFoe=battle.foes.find(f=>f.isRaidBoss);
+  if(raidBossFoe&&!raidBossFoe.alive) endBattle(true);
+  else if(!battle.foes.some(f=>f.alive)) endBattle(true);
   else if(!battle.fighters.some(f=>f.alive)) endBattle(false);
 }
 async function endBattle(won){
@@ -1211,8 +1711,7 @@ async function endBattle(won){
       bumpStat("stagesCleared",1);
       if(firstClear){ reward.gems+=150; reward.tickets+=5; extra="First clear bonus! "; }
       if(Math.random()<0.55){ gearDrop=makeGear(n); }
-      if(Math.random()<0.7) reward.items.evo_stone=1+Math.floor(Math.random()*3);
-      if(info.boss){ reward.items.element_core=1; if(Math.random()<0.4)reward.items.rare_core=1; }
+      rollDropTable(stageDropTable(n),reward.items);
       extra+="★".repeat(stars)+" ";
     } else if(ctx.type==="event"){
       reward.coins=600*ctx.stage; reward.tickets=2;
@@ -1220,13 +1719,16 @@ async function endBattle(won){
       me.eventCurrency[cur]=(me.eventCurrency[cur]||0)+amt;
       extra="+"+amt+" "+ctx.currency+" ";
       if(Math.random()<0.5) gearDrop=makeGear(ctx.stage+5);
-      if(Math.random()<0.6) reward.items.evo_stone=2;
-      if(Math.random()<0.25) reward.items.element_core=1;
+      rollDropTable(eventDropTable(ctx.eventId,ctx.stage),reward.items);
       bumpStat("stagesCleared",1);
     } else if(ctx.type==="arena"){
       reward.gems=180; reward.coins=12000; bumpStat("arenaWins",1);
     } else if(ctx.type==="raid"){
-      reward.gems=300; reward.items.rare_core=1; reward.items.evo_stone=5;
+      const r=raidBoss(ctx.raidId);
+      reward.gems=r.win.gems;
+      for(const k in r.win.items) reward.items[k]=r.win.items[k];
+      for(const c of r.win.chance||[])
+        if(Math.random()*100<c.chance) reward.items[c.item]=(reward.items[c.item]||0)+c.qty;
     }
   }
   if(ctx.type==="raid"){
@@ -1234,7 +1736,7 @@ async function endBattle(won){
     const dmg=battle.damageDealt;
     extra+="Damage dealt: "+fmt(dmg)+" ";
     if(!won){ reward.gems=Math.min(250,Math.round(dmg/2000)); reward.items.evo_stone=2; }
-    try{
+    if(raidBoss(ctx.raidId).shared) try{
       await db.runTransaction(async tx=>{
         const ref=db.collection("meta").doc("raid"); const snap=await tx.get(ref);
         if(!snap.exists){ tx.set(ref,{hp:1000000,maxHp:1000000,level:1,updatedAt:Date.now()}); return; }
@@ -1330,7 +1832,7 @@ function renderEvents(v){
   v.innerHTML=`<div class="card"><h2>🎉 Events</h2>
    <div class="tabs">${evs.map(e=>`<button class="${ev.id===e.id?"on":""}"
      onclick="eventSel='${e.id}';render()">${esc(e.name)}</button>`).join("")}</div>
-   <div class="banner-art" style="background:linear-gradient(160deg,${ev.color}33,#1d1145)">
+   <div class="banner-art" style="background:#2e2560;border-top:10px solid ${ev.color}">
      ${ev.featured&&CHARACTERS[ev.featured]?`<canvas class="pixel" data-char="${ev.featured}"></canvas>`:""}
      <div class="bt">${esc(ev.name)}</div>
      <p class="small" style="color:#fff">${esc(ev.desc)}</p>
@@ -1344,7 +1846,7 @@ function renderEvents(v){
    ${[1,2,3,4,5].map(s=>`<button class="stage-btn" onclick="startBattle({type:'event',stage:${s},eventId:'${ev.id}',eventName:'${esc(ev.name)}',currency:'${esc(ev.currency)}'})">
      <span style="font-size:20px">${s===5?"👹":"🎉"}</span>
      <span style="flex:1">${esc(ev.name)} Stage ${s}<br>
-     <span class="small">Earn ${esc(ev.currency)}, gear, evolution items</span></span></button>`).join("")}
+     <span class="small">Earn ${esc(ev.currency)}, gear, evolution items${EVENT_MECH[ev.id]?"<br>📋 "+EVENT_MECH[ev.id].name+" · weak: "+EVENT_MECH[ev.id].weak.join("/")+" · resist: "+EVENT_MECH[ev.id].resist.join("/"):""}</span></span></button>`).join("")}
    <h3>Event Quests</h3>
    <div class="list-row"><div class="grow"><b>Clear event stages</b>
      <div class="small">Rewards scale with stage. Boss stage 5 drops cores.</div></div></div>
@@ -1383,16 +1885,19 @@ async function fetchUsers(limit){
   const snap=await db.collection("users").orderBy("power","desc").limit(limit||50).get();
   return snap.docs.map(d=>({uid:d.id,...d.data()}));
 }
-function renderMulti(v){
-  v.innerHTML=`<div class="card"><h2>⚔️ Multiplayer</h2>
+function renderArenaTab(v){
+  v.innerHTML=`<div class="card"><h2>Arena</h2>
    <div class="tabs">
-     ${[["arena","Arena"],["raid","Raid"],["board","Leaderboard"],["trade","Trading"]].map(t=>
+     ${[["arena","Arena"],["raid","Raid Bosses"],["board","Leaderboard"]].map(t=>
        `<button class="${multiTab===t[0]?"on":""}" onclick="multiTab='${t[0]}';render()">${t[1]}</button>`).join("")}
    </div><div id="multi-body"><p class="small">Loading…</p></div></div>`;
-  if(multiTab==="arena") renderArena();
-  else if(multiTab==="raid") renderRaid();
+  if(multiTab==="raid") renderRaid();
   else if(multiTab==="board") renderBoard();
-  else renderTrade();
+  else renderArena();
+}
+function renderTradeTab(v){
+  v.innerHTML=`<div class="card"><h2>Trade</h2><div id="multi-body"><p class="small">Loading…</p></div></div>`;
+  renderTrade();
 }
 async function renderArena(){
   const body=$("#multi-body"); if(!body) return;
@@ -1427,14 +1932,20 @@ async function renderRaid(){
     else await db.collection("meta").doc("raid").set({hp:1000000,maxHp:1000000,level:1,updatedAt:Date.now()});
   }catch(e){}
   if(!$("#multi-body")) return;
-  body.innerHTML=`<div class="center">
-    <canvas class="pixel" data-enemy="voiddragon" data-boss="1" style="width:150px;height:200px"></canvas>
-    <h2 style="margin:4px 0">🐉 VOID DRAGON · Lv ${raid.level||1}</h2>
-    <p class="small">Co-op raid: every player's damage chips the shared boss HP.
-    Your team fights solo, but all players damage the same shared boss. Rewards scale with damage.</p>
-    <div class="hpbar" style="height:18px"><i style="width:${Math.max(0,raid.hp/raid.maxHp*100)}%"></i></div>
-    <p><b>${fmt(raid.hp)} / ${fmt(raid.maxHp)} HP</b></p>
-    <button class="btn pink big" onclick="startBattle({type:'raid'})">⚔️ RAID!</button></div>`;
+  body.innerHTML=`<p class="small">🐉 Raid bosses each have a custom mechanic — read it before you fight, and bring the right unit types! Tap 📋 MENU in battle to re-check. Win = full rewards, loss = gems by damage + Evolution Stone x2.</p>
+  ${RAID_BOSSES.map(r=>`
+   <div class="mech-box">
+    <div class="center"><canvas class="pixel" data-enemy="${r.kind}" data-boss="1" style="width:110px;height:146px"></canvas>
+    <h2 style="margin:4px 0">🐉 ${esc(r.name)}${r.shared?" · Lv "+(raid.level||1):""}</h2>
+    <div>${typeTagsHTML(ENEMY_TYPES[r.kind]||[])}</div></div>
+    <p class="small" style="color:var(--ink)"><b class="gold">⚙️ ${esc(r.mechName)}:</b> ${esc(r.desc)}</p>
+    <div class="small">💥 Weak to (1.5x): ${typeTagsHTML(r.weak)} · 🛡️ Resists (0.5x): ${typeTagsHTML(r.resist)}</div>
+    <div class="small">👥 Bring: ${typeTagsHTML(r.recommend)}</div>
+    <div class="small">🎁 Win: 💎${r.win.gems} · ${Object.keys(r.win.items).map(k=>(ITEMS[k]||k)+" x"+r.win.items[k]).join(" · ")}${(r.win.chance||[]).map(c=>" · "+(ITEMS[c.item]||c.item)+" x"+c.qty+" ("+c.chance+"%)").join("")}</div>
+    ${r.shared?`<div class="hpbar" style="height:18px;margin-top:8px"><i style="width:${Math.max(0,raid.hp/raid.maxHp*100)}%"></i></div>
+    <p class="center"><b>Shared HP: ${fmt(raid.hp)} / ${fmt(raid.maxHp)}</b></p>`:""}
+    <button class="btn pink big mt" onclick="startBattle({type:'raid',raidId:'${r.id}'})">⚔️ RAID ${esc(r.name)}!</button>
+   </div>`).join("")}`;
   hydrateSprites(body);
 }
 async function renderBoard(){
