@@ -1,0 +1,492 @@
+rules_version = '2';
+
+// ============================================================
+// Anime Pixel Dungeon — Firestore security rules
+// GitHub Pages (static client) + Firebase Auth + Cloud Firestore
+//
+// Collections:
+//   users/{uid}                 player profile + saved progress
+//   usernames/{usernameLower}   username claim doc (immutable)
+//   trades/{tradeId}            two-player trades
+//   meta/owner                  first-registrant Owner claim (immutable)
+//   meta/serials                limited-unit serial counters (+1 only)
+//   meta/raid                   co-op Void Dragon shared boss HP
+//   meta/settings, meta/events  owner/admin-managed game settings/events
+//
+// Hard rules enforced here:
+//   * Nobody can ban the Owner. Ever. By anyone, including the Owner.
+//   * Admins can ONLY flip `banned` on regular players. They can never
+//     ban the Owner or another admin, and cannot touch any other field
+//     on someone else's doc.
+//   * Players cannot change their own role / banned / title / username.
+//   * The only self-service role change is player -> owner, and only
+//     for the uid recorded in meta/owner (the first registrant).
+//   * Everything not explicitly allowed below is denied.
+//
+// Gameplay fields (coins, heroes, gear, ...) are client-trusted by
+// design — this is a free fan game with no server. See README.md
+// "Known limitations" for what that means.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myDocExists() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Role from the caller's own user doc: "player" | "admin" | "owner",
+    // or "none" if they have no user doc yet (mid-registration).
+    function myRole() {
+      return (signedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid)))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid))
+            .data.get('role', 'player')
+        : 'none';
+    }
+
+    function isOwner() {
+      return myRole() == 'owner';
+    }
+
+    function isAdmin() {
+      return myRole() == 'admin';
+    }
+
+    function isStaff() {
+      return isOwner() || isAdmin();
+    }
+
+    function isBanned() {
+      return (signedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid)))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid))
+            .data.get('banned', false) == true
+        : false;
+    }
+
+    // True when meta/owner exists and names the caller as Owner.
+    function ownerClaimedByMe() {
+      return (signedIn()
+          && exists(/databases/$(database)/documents/meta/owner))
+        ? get(/databases/$(database)/documents/meta/owner)
+            .data.get('ownerUid', '') == request.auth.uid
+        : false;
+    }
+
+    // Fields changed by this update.
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function onlyChanged(allowed) {
+      return changedKeys().hasOnly(allowed);
+    }
+
+    function unchanged(fields) {
+      return !changedKeys().hasAny(fields);
+    }
+
+    // pfp / banner are stored as data URLs. Cap each well under
+    // Firestore's 1 MiB per-document limit (the client also resizes).
+    function validImageField(value) {
+      return value == null
+        || (value is string && value.size() <= 750000);
+    }
+
+    // Trade execution cross-write.
+    //
+    // When both sides confirm a trade, the client runs ONE atomic
+    // transaction that updates both user docs (swapping the offered
+    // heroes/gear/currency) and marks the trade completed. Normally a
+    // player may never write another player's doc, so this clause
+    // opens a narrow window, and only when ALL of these hold:
+    //   * the TARGET doc's pendingTradeId names a real trade doc,
+    //   * caller and target are that trade's two participants,
+    //   * the trade is in "accepted-confirm" with BOTH confirm
+    //     flags already true (read from the pre-transaction state),
+    //   * the caller's own doc also has pendingTradeId set to the
+    //     same trade (each side opts in on their own doc first),
+    //   * the write touches gameplay fields only — never role,
+    //     banned, title or username.
+    // The execution transaction clears pendingTradeId on both docs,
+    // which closes the window. Residual risk is documented in
+    // README.md ("Trading and the pendingTradeId window").
+    function tradeExecutionAllowed(targetUid) {
+      let tradeId = resource.data.get('pendingTradeId', '');
+      let hasTrade = signedIn()
+        && request.auth.uid != targetUid
+        && tradeId is string
+        && tradeId.size() > 0
+        && exists(/databases/$(database)/documents/trades/$(tradeId));
+      let t = hasTrade
+        ? get(/databases/$(database)/documents/trades/$(tradeId)).data
+        : {};
+      let myPending = (signedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid)))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid))
+            .data.get('pendingTradeId', '')
+        : '';
+      return hasTrade
+        && myPending == tradeId
+        && !isBanned()
+        && resource.data.get('banned', false) != true
+        && ((t.get('fromUid', '') == request.auth.uid
+              && t.get('toUid', '') == targetUid)
+            || (t.get('toUid', '') == request.auth.uid
+              && t.get('fromUid', '') == targetUid))
+        && t.get('status', '') == 'accepted-confirm'
+        && t.get('confirmFrom', false) == true
+        && t.get('confirmTo', false) == true
+        && onlyChanged(['heroes', 'gear', 'coins', 'gems', 'tickets',
+                        'rerolls', 'inventory', 'power', 'team',
+                        'pendingTradeId']);
+    }
+
+    // Legal trade status transitions (see trades match below).
+    function validTradeTransition() {
+      let from = resource.data.get('status', '');
+      let to = request.resource.data.get('status', '');
+      return
+        // Negotiating: counter, re-offer, accept into confirm phase,
+        // or walk away.
+        (from in ['pending', 'countered']
+          && to in ['pending', 'countered', 'accepted-confirm',
+                    'declined', 'cancelled'])
+        // Confirm phase: confirm flags / history may update, either
+        // side may still walk away.
+        || (from == 'accepted-confirm'
+          && to in ['accepted-confirm', 'declined', 'cancelled'])
+        // Completion only from the confirm phase with BOTH sides
+        // already confirmed before this write, and the flags must
+        // still be true in the completed doc.
+        || (from == 'accepted-confirm'
+          && to == 'completed'
+          && resource.data.get('confirmFrom', false) == true
+          && resource.data.get('confirmTo', false) == true
+          && request.resource.data.get('confirmFrom', false) == true
+          && request.resource.data.get('confirmTo', false) == true);
+    }
+
+    // ---------- users ----------
+    //
+    // Signed-in players can read every profile: the leaderboard, arena,
+    // raid roster and trade search all need it, and profile/progress
+    // being visible inside the game is intended.
+
+    match /users/{uid} {
+      allow get, list: if signedIn();
+
+      // Registration: you create only your own doc, always as a plain
+      // unbanned player. Owner promotion happens afterwards (see the
+      // self-promotion update clause below), never at creation time.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.get('uid', uid) == uid
+        && request.resource.data.get('role', 'player') == 'player'
+        && request.resource.data.get('banned', false) == false
+        && request.resource.data.get('username', '') is string
+        && request.resource.data.get('username', '').size() >= 1
+        && request.resource.data.get('username', '').size() <= 32
+        && request.resource.data.get('usernameLower', '')
+             == request.resource.data.get('username', '').lower()
+        && request.resource.data.get('title', '') is string
+        && request.resource.data.get('title', '').size() <= 32
+        && (request.resource.data.get('pendingTradeId', '') == ''
+            || request.resource.data.get('pendingTradeId', '') == null)
+        && validImageField(request.resource.data.get('pfp', null))
+        && validImageField(request.resource.data.get('banner', null))
+        && request.resource.data.get('coins', 0) is number
+        && request.resource.data.get('coins', 0) >= 0
+        && request.resource.data.get('gems', 0) is number
+        && request.resource.data.get('gems', 0) >= 0
+        && request.resource.data.get('tickets', 0) is number
+        && request.resource.data.get('tickets', 0) >= 0
+        && request.resource.data.get('rerolls', 0) is number
+        && request.resource.data.get('rerolls', 0) >= 0
+        && request.resource.data.get('speedUnlock', 0) is number
+        && request.resource.data.get('speedUnlock', 0) >= 0
+        && request.resource.data.get('heroes', []) is list
+        && request.resource.data.get('gear', []) is list
+        && request.resource.data.get('team', []) is list;
+
+      allow update: if signedIn() && (
+
+        // 1) Normal self-save: gameplay/profile fields only. Role,
+        //    banned, title and username are locked — a player can
+        //    never promote, unban or retitle themselves.
+        //    (pendingTradeId is set/cleared here by its owner.)
+        (request.auth.uid == uid
+          && unchanged(['role', 'banned', 'title', 'username',
+                        'usernameLower', 'createdAt', 'uid'])
+          && validImageField(request.resource.data.get('pfp', null))
+          && validImageField(request.resource.data.get('banner', null)))
+
+        // 2) Owner self-promotion, exactly once in effect: a plain
+        //    player may set their own role to "owner" ONLY if
+        //    meta/owner already names their uid (they registered
+        //    first and claimed it). Nobody else can ever use this.
+        || (request.auth.uid == uid
+          && resource.data.get('role', 'player') == 'player'
+          && request.resource.data.get('role', '') == 'owner'
+          && ownerClaimedByMe()
+          && request.resource.data.get('banned', false) == false
+          && unchanged(['banned', 'title', 'username',
+                        'usernameLower', 'createdAt', 'uid']))
+
+        // 3) Owner administering accounts: may set role/title/banned
+        //    (and fix gameplay fields) on anyone, EXCEPT the Owner
+        //    can never ban themselves, never remove their own owner
+        //    role, and can never create a second owner. A doc whose
+        //    role is "owner" can therefore never become banned.
+        || (isOwner()
+          && unchanged(['username', 'usernameLower', 'createdAt', 'uid'])
+          && request.resource.data.get('role', 'player')
+               in ['player', 'admin', 'owner']
+          && request.resource.data.get('banned', false) is bool
+          && (uid == request.auth.uid
+                ? (request.resource.data.get('role', '') == 'owner'
+                   && request.resource.data.get('banned', false) == false)
+                : (request.resource.data.get('role', 'player') != 'owner'
+                   && resource.data.get('role', 'player') != 'owner')))
+
+        // 4) Admin moderation: flip `banned` and nothing else, and
+        //    only on regular players. Admins can never ban the Owner
+        //    or another admin, and cannot edit anyone's progress.
+        || (isAdmin()
+          && !isBanned()
+          && resource.data.get('role', 'player') == 'player'
+          && request.resource.data.get('role', 'player') == 'player'
+          && onlyChanged(['banned'])
+          && request.resource.data.get('banned', false) is bool)
+
+        // 5) Trade execution: the one legal cross-player write.
+        //    See tradeExecutionAllowed() in the helpers above.
+        || tradeExecutionAllowed(uid)
+      );
+
+      // Accounts are never deleted through the client.
+      allow delete: if false;
+    }
+
+    // ---------- usernames ----------
+    //
+    // Claim doc created at registration so two players can't take the
+    // same name. The doc id is the lowercase username, which makes the
+    // claim itself the uniqueness check. Immutable forever after.
+
+    match /usernames/{usernameLower} {
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.get('uid', '') == request.auth.uid
+        && request.resource.data.get('username', '') is string
+        && request.resource.data.get('username', '').size() >= 1
+        && request.resource.data.get('username', '').size() <= 32
+        && request.resource.data.get('username', '').lower() == usernameLower
+        && request.resource.data.keys().hasOnly(['uid', 'username']);
+
+      allow update, delete: if false;
+    }
+
+    // ---------- trades ----------
+    //
+    // Only the two participants can see or touch a trade. Identity
+    // fields never change, each side controls only its own confirm
+    // flag, offers lock once the trade reaches "accepted-confirm",
+    // and terminal trades (completed/declined/cancelled) are frozen
+    // history — never deleted.
+
+    match /trades/{tradeId} {
+      // Participant-only reads. List queries must filter on
+      // fromUid == me or toUid == me, or Firestore rejects the query.
+      allow get, list: if signedIn()
+        && (resource.data.get('fromUid', '') == request.auth.uid
+            || resource.data.get('toUid', '') == request.auth.uid);
+
+      allow create: if signedIn()
+        && myDocExists()
+        && !isBanned()
+        && request.resource.data.get('fromUid', '') == request.auth.uid
+        && request.resource.data.get('toUid', '') is string
+        && request.resource.data.get('toUid', '').size() > 0
+        && request.resource.data.get('toUid', '') != request.auth.uid
+        && request.resource.data.get('fromUsername', '') is string
+        && request.resource.data.get('toUsername', '') is string
+        && request.resource.data.get('status', '') == 'pending'
+        && request.resource.data.get('confirmFrom', false) == false
+        && request.resource.data.get('confirmTo', false) == false
+        && request.resource.data.get('offerFrom', {}) is map
+        && request.resource.data.get('offerTo', {}) is map;
+
+      allow update: if signedIn()
+        && myDocExists()
+        && !isBanned()
+        && (resource.data.get('fromUid', '') == request.auth.uid
+            || resource.data.get('toUid', '') == request.auth.uid)
+        && unchanged(['fromUid', 'toUid', 'fromUsername',
+                      'toUsername', 'createdAt'])
+        && validTradeTransition()
+        // Each side controls only its own confirm flag.
+        && (request.auth.uid == resource.data.get('fromUid', '')
+              || unchanged(['confirmFrom']))
+        && (request.auth.uid == resource.data.get('toUid', '')
+              || unchanged(['confirmTo']))
+        // Offers are frozen once the trade is accepted for
+        // confirmation (and stay frozen through completion).
+        && (request.resource.data.get('status', '')
+              in ['accepted-confirm', 'completed']
+              ? unchanged(['offerFrom', 'offerTo'])
+              : true)
+        // Changing an offer resets both confirmations, so nobody can
+        // confirm one deal and then quietly swap the contents.
+        && (changedKeys().hasAny(['offerFrom', 'offerTo'])
+              ? (request.resource.data.get('confirmFrom', false) == false
+                 && request.resource.data.get('confirmTo', false) == false)
+              : true);
+
+      // Trade history is kept; no deletes.
+      allow delete: if false;
+    }
+
+    // ---------- meta ----------
+    //
+    // Any signed-in player may read meta docs (owner claim, serial
+    // counters, raid HP, settings/events). Writes are per-doc below;
+    // regular players can write ONLY meta/serials (+1 increments) and
+    // meta/raid (damage / boss reset) under tight constraints.
+
+    match /meta/{docId} {
+      allow get, list: if signedIn();
+    }
+
+    // First registrant claims Owner. Create-only-if-absent is built
+    // into Firestore (create fails when the doc exists), the claim
+    // must name the caller themselves, and ownerUid can never change
+    // or be removed afterwards — the Owner is permanent.
+    match /meta/owner {
+      allow create: if signedIn()
+        && request.resource.data.get('ownerUid', '') == request.auth.uid
+        && request.resource.data.get('username', '') is string
+        && request.resource.data.get('username', '').size() >= 1
+        && request.resource.data.get('username', '').size() <= 32
+        && request.resource.data.keys()
+             .hasOnly(['ownerUid', 'username', 'claimedAt']);
+
+      // The Owner may update e.g. their display username, but the
+      // ownerUid itself is immutable and can never be deleted away.
+      allow update: if signedIn()
+        && resource.data.get('ownerUid', '') == request.auth.uid
+        && request.resource.data.get('ownerUid', '')
+             == resource.data.get('ownerUid', '')
+        && onlyChanged(['username']);
+
+      allow delete: if false;
+    }
+
+    // Limited-unit serial counters, e.g. { joe_bart: 137 } meaning
+    // 137 Joe Barts exist and the next one summoned/granted is #138.
+    // A counter may only ever move by exactly +1 per write (inside
+    // the summon/grant transaction) — never down, never set to an
+    // arbitrary value, and no other field may change in that write.
+    // Admin/Owner grants use the same +1 path, so granted units take
+    // the next real serial too.
+    //
+    // Adding another limited unit later: add its key to hasOnly()
+    // below AND add an increment clause like joe_bart's, then
+    // re-publish these rules before the unit goes live.
+    match /meta/serials {
+      allow create: if signedIn()
+        && myDocExists()
+        && !isBanned()
+        && request.resource.data.keys().hasOnly(['joe_bart'])
+        && request.resource.data.get('joe_bart', 0) in [0, 1];
+
+      allow update: if signedIn()
+        && myDocExists()
+        && !isBanned()
+        && onlyChanged(['joe_bart'])
+        && request.resource.data.get('joe_bart', 0) is number
+        && request.resource.data.get('joe_bart', 0)
+             == resource.data.get('joe_bart', 0) + 1;
+
+      allow delete: if false;
+    }
+
+    // Co-op Void Dragon raid: one shared boss { hp, maxHp, level,
+    // updatedAt }. Players may only deal damage (hp goes down, never
+    // below 0, maxHp/level untouched), or — once the boss is dead —
+    // reset it to the next level with a bigger HP pool. Nobody can
+    // heal the boss, skip levels, or inflate maxHp mid-fight.
+    match /meta/raid {
+      allow create: if signedIn()
+        && myDocExists()
+        && !isBanned()
+        && request.resource.data.keys()
+             .hasOnly(['hp', 'maxHp', 'level', 'updatedAt'])
+        && request.resource.data.get('hp', 0) is number
+        && request.resource.data.get('hp', 0) > 0
+        && request.resource.data.get('hp', 0) <= 1000000000
+        && request.resource.data.get('maxHp', 0)
+             == request.resource.data.get('hp', 0)
+        && request.resource.data.get('level', 0) is number
+        && request.resource.data.get('level', 0) >= 1
+        && request.resource.data.get('level', 0) <= 100000;
+
+      allow update: if signedIn()
+        && myDocExists()
+        && !isBanned()
+        && (
+          // Damage: hp only decreases, floor 0.
+          (onlyChanged(['hp', 'updatedAt'])
+            && request.resource.data.get('hp', 0) is number
+            && request.resource.data.get('hp', 0) >= 0
+            && request.resource.data.get('hp', 0)
+                 <= resource.data.get('hp', 0))
+          // Boss reset: only when dead, exactly one level up, full
+          // HP, and maxHp grows but by at most 10x per reset.
+          || (resource.data.get('hp', 0) <= 0
+            && onlyChanged(['hp', 'maxHp', 'level', 'updatedAt'])
+            && request.resource.data.get('level', 0)
+                 == resource.data.get('level', 0) + 1
+            && request.resource.data.get('maxHp', 0) is number
+            && request.resource.data.get('maxHp', 0)
+                 > resource.data.get('maxHp', 0)
+            && request.resource.data.get('maxHp', 0)
+                 <= resource.data.get('maxHp', 0) * 10
+            && request.resource.data.get('maxHp', 0) <= 1000000000
+            && request.resource.data.get('hp', 0)
+                 == request.resource.data.get('maxHp', 0))
+        );
+
+      allow delete: if false;
+    }
+
+    // Game settings and custom events (including the admin-panel
+    // cutscene replacement reference): readable by every signed-in
+    // player, writable by Owner/admins only.
+    match /meta/settings {
+      allow create, update: if signedIn() && isStaff() && !isBanned();
+      allow delete: if false;
+    }
+
+    match /meta/events {
+      allow create, update: if signedIn() && isStaff() && !isBanned();
+      allow delete: if false;
+    }
+
+    // ---------- default deny ----------
+    // Every other collection/document, and every write not allowed
+    // above, is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

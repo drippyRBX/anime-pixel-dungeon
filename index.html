@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Anime Pixel Dungeon</title>
+<meta name="theme-color" content="#17102e">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#17102e;--bg2:#241547;--panel:#2a1b52;--panel2:#352266;--ink:#fff7e6;--mut:#c9b8ff;--gold:#ffd23f;--pink:#ff4d8d;--cyan:#37e6ff;--green:#52ff8f;--red:#ff5252;--line:#000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(120% 90% at 50% 0%,#3b1d7a 0%,var(--bg) 55%,#0d0820 100%);color:var(--ink);font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;min-height:100%}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.pixel{image-rendering:pixelated;image-rendering:crisp-edges}
+.topbar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#2e1a63,#1d1145);border-bottom:4px solid #000;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.topbar .who{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.avatar{width:42px;height:42px;border:3px solid #000;border-radius:10px;background:#4a2d99;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.who .nm{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .tt{font-size:11px;color:var(--gold);font-weight:700}
+.currencies{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.cur{background:#120a2e;border:2px solid #000;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:900;white-space:nowrap}
+.cur b{color:var(--gold)}
+#view{flex:1;padding:12px 12px 96px}
+h1.logo{font-size:34px;line-height:1.02;margin:10px 0 4px;text-align:center;text-shadow:3px 3px 0 #000,-1px -1px 0 #000;color:#fff}
+h1.logo .a{color:var(--gold)}h1.logo .b{color:var(--pink)}h1.logo .c{color:var(--cyan)}
+.sub{text-align:center;color:var(--mut);font-weight:700;margin:0 0 14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:3px solid #000;border-radius:16px;box-shadow:0 4px 0 #000;padding:14px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font-size:19px;text-shadow:2px 2px 0 #000}
+.card h3{margin:14px 0 8px;font-size:15px;color:var(--gold)}
+.btn{display:inline-block;border:3px solid #000;border-radius:12px;background:linear-gradient(180deg,#ffe066,#ffb703);color:#231400;font-weight:900;padding:11px 16px;font-size:15px;box-shadow:0 4px 0 #000;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pink{background:linear-gradient(180deg,#ff7ab0,#ff2e7e);color:#fff;text-shadow:1px 1px 0 #000}
+.btn.cyan{background:linear-gradient(180deg,#7df3ff,#12b5e5);color:#04222e}
+.btn.green{background:linear-gradient(180deg,#8dffb0,#22c55e);color:#052e12}
+.btn.dark{background:linear-gradient(180deg,#4a3485,#2c1b5e);color:var(--ink)}
+.btn.red{background:linear-gradient(180deg,#ff8a8a,#e03131);color:#fff}
+.btn.small{padding:7px 10px;font-size:13px;border-radius:10px}
+.btn.big{width:100%;padding:15px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}.row>.noflex{flex:none}
+.field{margin:0 0 11px}
+.field label{display:block;font-size:12px;font-weight:900;color:var(--mut);margin:0 0 5px;letter-spacing:.4px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:3px solid #000;border-radius:12px;background:#150c33;color:var(--ink);font-size:16px;font-weight:700}
+.err{background:#5e1420;border:3px solid #000;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 12px;display:none}
+.okmsg{background:#14532d;border:3px solid #000;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 12px;display:none}
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:40;background:linear-gradient(180deg,#2e1a63,#170d3d);border-top:4px solid #000;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;background:none;border:none;color:var(--mut);font-weight:900;font-size:10.5px;padding:5px 1px;border-radius:10px;line-height:1.15}
+.bottomnav button .ic{display:block;font-size:19px;margin-bottom:1px}
+.bottomnav button.on{color:#fff;background:#4a2d99;box-shadow:inset 0 0 0 2px #000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero-card{background:linear-gradient(180deg,#3d2680,#241547);border:3px solid #000;border-radius:14px;padding:8px 6px;text-align:center;position:relative;box-shadow:0 3px 0 #000}
+.hero-card canvas{width:72px;height:96px}
+.hero-card .hn{font-weight:900;font-size:13px;line-height:1.15;min-height:30px}
+.hero-card .meta{font-size:11px;color:var(--mut);font-weight:800}
+.rar{font-size:10px;font-weight:900;letter-spacing:.6px;padding:2px 7px;border:2px solid #000;border-radius:999px;display:inline-block;color:#111}
+.r-Common{background:#cfd8dc}.r-Rare{background:#4fc3f7}.r-Epic{background:#ba68c8;color:#fff}.r-Legendary{background:#ffd54f}.r-Mythic{background:#ff7043;color:#fff}.r-Ultra{background:linear-gradient(90deg,#ff4d8d,#ffd23f,#37e6ff)}.r-Limited{background:linear-gradient(90deg,#fff,#cfd8ff,#fff);box-shadow:0 0 12px #fff}
+.glow-Legendary{box-shadow:0 0 14px #ffd54f,0 3px 0 #000}.glow-Mythic{box-shadow:0 0 16px #ff7043,0 3px 0 #000}.glow-Ultra{box-shadow:0 0 18px #ff4d8d,0 3px 0 #000}.glow-Limited{box-shadow:0 0 22px #fff,0 3px 0 #000}
+.serial{position:absolute;top:5px;left:5px;background:#000;color:#fff;font-size:11px;font-weight:900;padding:2px 6px;border-radius:999px;border:2px solid #fff}
+.shiny-tag{position:absolute;top:5px;right:5px;background:linear-gradient(90deg,#fff7ae,#ffd23f);color:#5c4300;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;border:2px solid #000}
+.stage-btn{width:100%;text-align:left;display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#3d2680,#241547);color:var(--ink);border:3px solid #000;border-radius:14px;padding:11px 12px;margin:0 0 8px;box-shadow:0 3px 0 #000;font-weight:800}
+.stage-btn:disabled{opacity:.45}
+.stage-btn .st{color:var(--gold);font-size:13px}
+.pill{display:inline-block;background:#150c33;border:2px solid #000;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900;margin:0 4px 6px 0}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#150c33;border:3px solid #000;border-radius:12px;padding:10px 12px;margin:0 0 9px;font-weight:900}
+.switch{width:58px;height:32px;border-radius:999px;border:3px solid #000;background:#555;position:relative;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:2px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #000;transition:left .12s}
+.switch.on{background:#22c55e}.switch.on::after{left:27px}
+.banner-art{border:3px solid #000;border-radius:16px;padding:16px;text-align:center;margin:0 0 12px;position:relative;overflow:hidden}
+.banner-art canvas{width:110px;height:146px}
+.banner-art .bt{font-size:24px;font-weight:900;text-shadow:2px 2px 0 #000}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{flex:1;min-width:70px;border:3px solid #000;border-radius:11px;background:#241547;color:var(--mut);font-weight:900;padding:9px 4px;font-size:13px}
+.tabs button.on{background:var(--gold);color:#231400}
+.list-row{display:flex;align-items:center;gap:10px;background:#1d1145;border:3px solid #000;border-radius:13px;padding:9px 11px;margin:0 0 8px}
+.list-row .grow{flex:1;min-width:0}
+.small{font-size:12px;color:var(--mut);font-weight:700}
+.gold{color:var(--gold);font-weight:900}
+.hpbar{height:12px;background:#000;border:2px solid #000;border-radius:999px;overflow:hidden}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#8dffb0)}
+.chargebar{height:8px;background:#000;border-radius:999px;overflow:hidden;margin-top:3px}
+.chargebar i{display:block;height:100%;background:linear-gradient(90deg,#37e6ff,#ffd23f)}
+#battle{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#1b0f3d 0%,#3b1d7a 45%,#241547 70%,#150c33 100%);display:none;flex-direction:column;max-width:520px;margin:0 auto}
+#battle.open{display:flex}
+.battle-top{padding:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.battle-stage{flex:1;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px),linear-gradient(180deg,transparent 62%,#2c1b5e 62%,#1d1145 100%)}
+.fighter{position:absolute;width:74px;text-align:center;transition:left .25s,bottom .25s}
+.fighter canvas{width:64px;height:86px}
+.fighter .fn{font-size:10px;font-weight:900;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden}
+.dmg{position:absolute;font-weight:900;color:#ffd23f;text-shadow:2px 2px 0 #000;animation:rise .8s forwards;pointer-events:none;z-index:5}
+@keyframes rise{to{transform:translateY(-44px);opacity:0}}
+.ability-row{display:flex;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(10,5,30,.85)}
+.ability{flex:1;border:3px solid #000;border-radius:12px;background:#352266;color:var(--ink);font-weight:900;font-size:11px;padding:7px 3px;min-height:58px}
+.ability.ready{background:linear-gradient(180deg,#ffe066,#ff9f1c);color:#231400;box-shadow:0 0 14px #ffd23f}
+.ability:disabled{opacity:.55}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,2,18,.88);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal-box{background:linear-gradient(180deg,#352266,#241547);border:4px solid #000;border-radius:18px;box-shadow:0 6px 0 #000;max-width:492px;width:100%;max-height:92dvh;overflow:auto;padding:16px}
+#cutscene{position:fixed;inset:0;z-index:100;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column}
+#cutscene.open{display:flex}
+#cutscene video{width:100%;max-width:520px;aspect-ratio:1;object-fit:contain;background:#000}
+.reveal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px;max-height:52dvh;overflow:auto;padding:2px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:120;background:#120a2e;border:3px solid var(--gold);color:#fff;font-weight:900;border-radius:13px;padding:11px 16px;max-width:92vw;text-align:center;display:none;box-shadow:0 4px 0 #000}
+.profile-banner{height:128px;border:3px solid #000;border-radius:16px;background:linear-gradient(120deg,#ff4d8d,#7b2ff7,#37e6ff);background-size:cover;background-position:center;position:relative;margin-bottom:12px;overflow:hidden}
+.profile-banner .pfp-big{position:absolute;left:14px;bottom:-4px;width:84px;height:84px;border:4px solid #000;border-radius:16px;background:#4a2d99;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900}
+.profile-banner .pfp-big img{width:100%;height:100%;object-fit:cover}
+.checkline{display:flex;gap:9px;align-items:center;background:#1d1145;border:2px solid #000;border-radius:11px;padding:8px 10px;margin:0 0 7px;font-weight:800}
+.checkline input{width:20px;height:20px;flex:none}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:2px dashed rgba(255,255,255,.15);font-weight:800}
+.center{text-align:center}
+.mt{margin-top:12px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar"></div>
+  <main id="view"><div class="card center"><h2>Loading Anime Pixel Dungeon…</h2></div></main>
+  <nav id="bottomnav"></nav>
+</div>
+<div id="battle"></div>
+<div id="modal" class="modal"><div class="modal-box" id="modal-box"></div></div>
+<div id="cutscene">
+  <video id="cutscene-video" playsinline></video>
+  <div style="padding:14px"><button class="btn pink" onclick="skipCutscene()">SKIP ▶▶</button></div>
+</div>
+<div id="toast" class="toast"></div>
+<input type="file" id="file-picker" accept="image/*" style="display:none">
+<input type="file" id="video-picker" accept="video/*,image/gif" style="display:none">
+<script>
+"use strict";
+/* ============================================================
+   CONFIG — PARENT/RIZZ: paste the real Firebase web config here.
+   Firebase console > Project settings > Your apps > Web app.
+   Until then the game shows a friendly setup screen.
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBrU_Lt25vXnw2q8wvHJX1IThhwiKIwXxk",
+  authDomain: "anime-pixel-dungeon-b5a49.firebaseapp.com",
+  projectId: "anime-pixel-dungeon-b5a49",
+  storageBucket: "anime-pixel-dungeon-b5a49.firebasestorage.app",
+  messagingSenderId: "27113605859",
+  appId: "1:27113605859:web:607af7845a12106e2ed3d6"
+};
+const CONFIG_READY = !String(FIREBASE_CONFIG.apiKey).includes("YOUR_");
+
+/*PURE-START*/
+const RARITIES = ["Common","Rare","Epic","Legendary","Mythic","Ultra","Limited"];
+const RARITY_POWER = {Common:1,Rare:1.45,Epic:2.1,Legendary:3.2,Mythic:4.8,Ultra:7.5,Limited:12};
+const SPEED_TIERS = [1,2,3,4,5,10];
+const SPEED_PRICES = {2:{coins:25000,gems:400},3:{coins:75000,gems:900},4:{coins:150000,gems:1600},5:{coins:300000,gems:2800},10:{coins:900000,gems:7000}};
+const BANNER_RATES = {
+  standard:{Limited:0,Ultra:0.3,Mythic:1.2,Legendary:4,Epic:12,Rare:32},
+  event:{Limited:0,Ultra:0.5,Mythic:1.6,Legendary:5,Epic:14,Rare:33},
+  jupiter:{Limited:0.15,Ultra:0.5,Mythic:1.6,Legendary:5,Epic:14,Rare:33},
+  custom:{Limited:0,Ultra:0.4,Mythic:1.4,Legendary:4.5,Epic:13,Rare:32}
+};
+function rollRarity(rng, bannerKind, pity){
+  const rates = BANNER_RATES[bannerKind] || BANNER_RATES.standard;
+  if(pity >= 199) return bannerKind === "jupiter" ? "Limited" : "Ultra";
+  let roll = rng() * 100, acc = 0;
+  for(const r of ["Limited","Ultra","Mythic","Legendary","Epic","Rare"]){
+    acc += rates[r] || 0;
+    if(roll < acc) return r;
+  }
+  if(pity >= 99) return "Epic";
+  return "Common";
+}
+function rollShiny(rng){ return rng() < 0.01; } // 1 in 100, limited only
+function nextSerial(current){ return (Number(current)||0) + 1; }
+function speedPrice(tier){ return SPEED_PRICES[tier] || null; }
+function canBuySpeed(unlockedTier, tier, coins, gems, payWith){
+  const idx = SPEED_TIERS.indexOf(unlockedTier), want = SPEED_TIERS.indexOf(tier);
+  if(want < 0 || want !== idx + 1) return {ok:false,reason:"Buy speeds in order"};
+  const p = speedPrice(tier); if(!p) return {ok:false,reason:"No price"};
+  if(payWith === "gems") return gems >= p.gems ? {ok:true,cost:p.gems} : {ok:false,reason:"Not enough gems"};
+  return coins >= p.coins ? {ok:true,cost:p.coins} : {ok:false,reason:"Not enough coins"};
+}
+const EVO_REQ = {
+  Common:{stones:5,coins:2000,level:10}, Rare:{stones:10,coins:6000,level:15},
+  Epic:{stones:20,coins:15000,level:20,core:2}, Legendary:{stones:35,coins:40000,level:30,core:5},
+  Mythic:{stones:60,coins:100000,level:40,core:10,rare:1},
+  Ultra:{stones:100,coins:250000,level:50,core:20,rare:3,shards:10},
+  Limited:{stones:150,coins:500000,level:60,core:30,rare:5,shards:5}
+};
+function evolutionCheck(rarity, inv, coins, level, shards){
+  const req = EVO_REQ[rarity] || EVO_REQ.Common; const missing = [];
+  if((inv.evo_stone||0) < req.stones) missing.push("evo_stone x"+(req.stones-(inv.evo_stone||0)));
+  if(req.core && (inv.element_core||0) < req.core) missing.push("element_core x"+(req.core-(inv.element_core||0)));
+  if(req.rare && (inv.rare_core||0) < req.rare) missing.push("rare_core x"+(req.rare-(inv.rare_core||0)));
+  if(coins < req.coins) missing.push("coins "+(req.coins-coins));
+  if(level < req.level) missing.push("level "+req.level);
+  if(req.shards && (shards||0) < req.shards) missing.push("shards x"+(req.shards-(shards||0)));
+  return {ok:missing.length===0, missing, req};
+}
+function validateTradeSide(user, side){
+  if(!user || !side) return {ok:false,reason:"Missing side"};
+  const heroIds = new Set((user.heroes||[]).map(h=>h.id));
+  const gearIds = new Set((user.gear||[]).map(g=>g.id));
+  for(const id of side.heroIds||[]) if(!heroIds.has(id)) return {ok:false,reason:"Hero no longer owned"};
+  for(const id of side.gearIds||[]) if(!gearIds.has(id)) return {ok:false,reason:"Gear no longer owned"};
+  if((user.coins||0) < (side.coins||0)) return {ok:false,reason:"Not enough coins"};
+  if((user.gems||0) < (side.gems||0)) return {ok:false,reason:"Not enough gems"};
+  if((user.tickets||0) < (side.tickets||0)) return {ok:false,reason:"Not enough tickets"};
+  for(const k in side.items||{}) if(((user.inventory||{})[k]||0) < side.items[k]) return {ok:false,reason:"Not enough "+k};
+  return {ok:true};
+}
+function applyTradeSwap(a, b, sideA, sideB){
+  const take = (u, side)=>{ u.heroes=u.heroes.filter(h=>!(side.heroIds||[]).includes(h.id));
+    u.gear=u.gear.filter(g=>!(side.gearIds||[]).includes(g.id));
+    u.coins-=side.coins||0; u.gems-=side.gems||0; u.tickets-=side.tickets||0;
+    for(const k in side.items||{}) u.inventory[k]=(u.inventory[k]||0)-side.items[k]; };
+  const movedA = {heroes:a.heroes.filter(h=>(sideA.heroIds||[]).includes(h.id)),
+    gear:a.gear.filter(g=>(sideA.gearIds||[]).includes(g.id))};
+  const movedB = {heroes:b.heroes.filter(h=>(sideB.heroIds||[]).includes(h.id)),
+    gear:b.gear.filter(g=>(sideB.gearIds||[]).includes(g.id))};
+  take(a,sideA); take(b,sideB);
+  a.heroes.push(...movedB.heroes); a.gear.push(...movedB.gear);
+  b.heroes.push(...movedA.heroes); b.gear.push(...movedA.gear);
+  a.coins+=sideB.coins||0; a.gems+=sideB.gems||0; a.tickets+=sideB.tickets||0;
+  b.coins+=sideA.coins||0; b.gems+=sideA.gems||0; b.tickets+=sideA.tickets||0;
+  for(const k in sideB.items||{}) a.inventory[k]=(a.inventory[k]||0)+sideB.items[k];
+  for(const k in sideA.items||{}) b.inventory[k]=(b.inventory[k]||0)+sideA.items[k];
+  a.team=(a.team||[]).filter(id=>a.heroes.some(h=>h.id===id));
+  b.team=(b.team||[]).filter(id=>b.heroes.some(h=>h.id===id));
+  return {a,b};
+}
+if(typeof module!=="undefined" && module.exports){
+  module.exports={rollRarity,rollShiny,nextSerial,canBuySpeed,evolutionCheck,validateTradeSide,applyTradeSwap,SPEED_TIERS,BANNER_RATES};
+}
+/*PURE-END*/
+
+/* ---------- Character roster (original heroes) ---------- */
+// [id,name,rarity,element,hair,outfit,accent,weapon,ability,abilityType,skin]
+const CHAR_ROWS = [
+["ren","Ren","Common","Wind","#263238","#37474f","#80cbc4","sword","Gale Slash","aoe","#f2c79b"],
+["mika","Mika","Common","Water","#1565c0","#e3f2fd","#29b6f6","staff","Bubble Burst","aoe","#ffd7ba"],
+["sora","Sora","Common","Light","#f9a825","#fff8e1","#ffb300","bow","Sun Arrow","burst","#f2c79b"],
+["jin","Jin","Common","Earth","#4e342e","#5d4037","#a1887f","fists","Rock Fist","burst","#c68863"],
+["kaito","Kaito","Epic","Lightning","#1a237e","#283593","#ffee58","katana","Thunder Draw","aoe","#ffd7ba"],
+["yuna","Yuna","Rare","Ice","#b3e5fc","#e1f5fe","#4fc3f7","staff","Frost Nova","stun","#ffe0d1"],
+["blaze","Blaze","Rare","Fire","#d84315","#bf360c","#ffcc80","sword","Flame Wave","aoe","#c68863"],
+["hana","Hana","Rare","Nature","#2e7d32","#c8e6c9","#ff8a80","bow","Petal Storm","heal","#ffd7ba"],
+["akari","Akari","Epic","Fire","#b71c1c","#212121","#ff5252","katana","Crimson Dance","burst","#ffe0d1"],
+["luna","Luna","Epic","Moon","#311b92","#4527a0","#b39ddb","scythe","Moonfall","aoe","#f5e6ff"],
+["kaze","Kaze","Epic","Wind","#004d40","#00695c","#69f0ae","daggers","Phantom Rush","burst","#c68863"],
+["nova","Nova","Epic","Star","#4a148c","#6a1b9a","#ea80fc","orb","Starfall","aoe","#ffd7ba"],
+["ryujin","Ryujin","Legendary","Dragon","#0d47a1","#102a5c","#40c4ff","spear","Dragon Torrent","aoe","#f2c79b"],
+["seraphina","Seraphina","Legendary","Light","#fff59d","#ffffff","#ffd54f","staff","Holy Judgment","heal","#ffe0d1"],
+["kael","Kael","Legendary","Shadow","#12002e","#1b1035","#7c4dff","scythe","Void Reap","burst","#d7b8ff"],
+["mizuki","Mizuki","Legendary","Water","#006064","#00838f","#84ffff","bow","Tidal Barrage","aoe","#ffd7ba"],
+["astral","Astral","Mythic","Cosmic","#1a0050","#2a0a6e","#ff80ab","orb","Galaxy Collapse","aoe","#e6ccff"],
+["voidra","Voidra","Mythic","Void","#000000","#160a2e","#b388ff","scythe","Event Horizon","stun","#cbb8ff"],
+["celestia","Celestia","Mythic","Light","#ffffff","#f3e5f5","#ffd54f","spear","Heaven's Spear","burst","#ffe0d1"],
+["ryuken","RYUKEN","Ultra","Dragon","#000000","#b71c1c","#ff1744","fists","Dragon God Fist","aoe","#f2c79b"],
+["aurelion","AURELION","Ultra","Sun","#ff8f00","#4e2600","#ffd740","sword","Solar Annihilation","aoe","#c68863"],
+["nyxara","NYXARA","Ultra","Night","#0a0018","#1b0033","#e040fb","daggers","Eternal Night","stun","#e6ccff"],
+["joe_bart","JOE BART","Limited","Jupiter","#1c1c1c","#f5f5f5","#ffffff","orb","JUPITER 2011","aoe","#ffe0d1"]
+];
+const CHARACTERS = {}; const CHAR_LIST = [];
+for(const r of CHAR_ROWS){
+  const c = {id:r[0],name:r[1],rarity:r[2],element:r[3],hair:r[4],outfit:r[5],accent:r[6],
+    weapon:r[7],ability:r[8],abilityType:r[9],skin:r[10],
+    evoName: r[0]==="joe_bart" ? "JOE BART: JUPITER 2011" : r[1]+" Ascended"};
+  CHARACTERS[c.id]=c; CHAR_LIST.push(c);
+}
+const TRAITS = [
+ {id:"none",name:"No Trait",tier:"Common",mult:1,desc:"No bonus"},
+ {id:"swift",name:"Swift",tier:"Common",mult:1.05,desc:"+5% power"},
+ {id:"strong",name:"Strong",tier:"Rare",mult:1.12,desc:"+12% power"},
+ {id:"tough",name:"Tough",tier:"Rare",mult:1.12,desc:"+12% power, +HP"},
+ {id:"deadly",name:"Deadly",tier:"Epic",mult:1.25,desc:"+25% power, +crit"},
+ {id:"vampire",name:"Vampiric",tier:"Epic",mult:1.22,desc:"+22% power, lifesteal"},
+ {id:"godly",name:"Godly",tier:"Legendary",mult:1.5,desc:"+50% power"},
+ {id:"celestial",name:"Celestial",tier:"Mythic",mult:1.85,desc:"+85% power"},
+ {id:"singularity",name:"SINGULARITY",tier:"Secret",mult:2.5,desc:"+150% power"}
+];
+const TRAIT_TIERS = ["Common","Rare","Epic","Legendary","Mythic","Secret"];
+function rollTrait(){
+  const x = Math.random()*100;
+  if(x<0.2) return TRAITS[8]; if(x<1.2) return TRAITS[7]; if(x<4) return TRAITS[6];
+  if(x<10) return TRAITS[5]; if(x<18) return TRAITS[4]; if(x<34) return TRAITS[3];
+  if(x<52) return TRAITS[2]; if(x<75) return TRAITS[1]; return TRAITS[0];
+}
+const ITEMS = {evo_stone:"Evolution Stone",element_core:"Element Core",rare_core:"Rare Core",
+ dragon_heart:"Dragon Heart",void_crystal:"Void Crystal",star_core:"Star Core",jupiter_core:"Jupiter Core"};
+const CHAPTERS = ["Ember Village","Frozen Peaks","Sunken Temple","Sky Fortress","Void Rift","Jupiter Gate"];
+const EVENTS = [
+ {id:"emem5",name:"EMEM5 EVENT",banner:"emem5",featured:"ryuken",currency:"EMEM5 Coins",color:"#ff4d8d",desc:"Limited-time chaos! Clear event stages, earn EMEM5 Coins, summon on the event banner."},
+ {id:"dragon",name:"Dragon Festival",banner:"dragon",featured:"ryujin",currency:"Dragon Scales",color:"#ff7043",desc:"Dragons everywhere. Farm scales for gear, cores and tickets."},
+ {id:"starfall",name:"Starfall Gala",banner:"starfall",featured:"astral",currency:"Star Shards",color:"#7c4dff",desc:"Stars are falling. Trade Star Shards in the event shop."},
+ {id:"jupiter",name:"JUPITER 2011",banner:"jupiter",featured:"joe_bart",currency:"Jupiter Tokens",color:"#ffffff",desc:"JOE BART has arrived. Limited banner. Every copy gets a serial number. Shiny chance 1/100."}
+];
+const BANNERS = {
+ standard:{name:"Standard Banner",kind:"standard",featured:null,color:"#37e6ff"},
+ emem5:{name:"EMEM5 Event Banner",kind:"event",featured:"ryuken",color:"#ff4d8d"},
+ dragon:{name:"Dragon Festival Banner",kind:"event",featured:"ryujin",color:"#ff7043"},
+ starfall:{name:"Starfall Gala Banner",kind:"event",featured:"astral",color:"#7c4dff"},
+ jupiter:{name:"JUPITER 2011 — JOE BART",kind:"jupiter",featured:"joe_bart",color:"#ffffff"},
+ custom:{name:"Custom Banner",kind:"custom",featured:null,color:"#ffd23f"}
+};
+const QUESTS = [
+ {id:"q_stage1",name:"Clear Story Stage 1",type:"story",stat:"stagesCleared",need:1,reward:{coins:5000,gems:100,tickets:5}},
+ {id:"q_stage10",name:"Clear 10 stages",type:"story",stat:"stagesCleared",need:10,reward:{coins:20000,gems:300,tickets:10}},
+ {id:"q_stage30",name:"Clear 30 stages",type:"story",stat:"stagesCleared",need:30,reward:{coins:60000,gems:800,tickets:20}},
+ {id:"q_summon10",name:"Summon 10 heroes",type:"story",stat:"summons",need:10,reward:{tickets:10,rerolls:2}},
+ {id:"q_summon100",name:"Summon 100 heroes",type:"story",stat:"summons",need:100,reward:{tickets:30,gems:500,rerolls:5}},
+ {id:"q_arena1",name:"Win 1 Arena battle",type:"story",stat:"arenaWins",need:1,reward:{gems:200,coins:10000}},
+ {id:"q_raid1",name:"Fight the Void Dragon",type:"story",stat:"raidFights",need:1,reward:{gems:200,items:{rare_core:1}}},
+ {id:"q_evo1",name:"Evolve a hero",type:"story",stat:"evolutions",need:1,reward:{gems:400,tickets:10}},
+ {id:"q_trade1",name:"Complete a trade",type:"story",stat:"trades",need:1,reward:{gems:300,tickets:5}},
+ {id:"d_battles",name:"Daily: Win 3 battles",type:"daily",stat:"battlesWon",need:3,reward:{coins:8000,tickets:3}},
+ {id:"d_summon",name:"Daily: Summon 5 heroes",type:"daily",stat:"summons",need:5,reward:{gems:150,rerolls:1}},
+ {id:"d_gear",name:"Daily: Get 2 gear drops",type:"daily",stat:"gearDrops",need:2,reward:{coins:6000,items:{evo_stone:3}}}
+];
+</script>
+<script>
+/* ---------- utils ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n=>{n=Math.floor(Number(n)||0); if(Math.abs(n)>=1e6)return (n/1e6).toFixed(2)+"M"; if(Math.abs(n)>=1e3)return (n/1e3).toFixed(1)+"K"; return ""+n;};
+const uid8 = ()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+let toastTimer=null;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block";
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display="none",3200); }
+function openModal(html){ $("#modal-box").innerHTML=html; $("#modal").classList.add("open"); hydrateSprites($("#modal-box")); }
+function closeModal(){ $("#modal").classList.remove("open"); $("#modal-box").innerHTML=""; }
+$("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+
+/* ---------- pixel sprite renderer (slim anime heroes) ---------- */
+function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
+  r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
+  return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0"); }
+function drawHero(cv, charId, opts){
+  opts=opts||{}; const c=CHARACTERS[charId]||CHAR_LIST[0];
+  const W=36,H=48; cv.width=W*4; cv.height=H*4;
+  const x=cv.getContext("2d"); x.imageSmoothingEnabled=false;
+  const px=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a*4,b*4,w*4,h*4);};
+  const frame=opts.frame||0, bob=(frame%2)?1:0, lunge=opts.lunge?3:0;
+  const shiny=!!opts.shiny, evo=!!opts.evolved;
+  let hair=shiny?"#ffd23f":c.hair, outfit=shiny?"#fff3b0":c.outfit, accent=shiny?"#ff4d8d":c.accent;
+  if(evo&&!shiny){accent="#ffd23f";}
+  const dark="#0a0a12", skin=c.skin;
+  const ox=8+lunge, oy=4+bob;
+  // aura for high rarity / evolved / shiny
+  if(["Legendary","Mythic","Ultra","Limited"].includes(c.rarity)||evo||shiny){
+    x.globalAlpha=.35; px(ox-4,oy-3,24,42,accent); x.globalAlpha=.18; px(ox-6,oy-5,28,46,accent); x.globalAlpha=1;
+    for(let i=0;i<7;i++){ const sx=ox-5+((i*7+frame*3)%28), sy=oy+38-((frame*2+i*6)%40); px(sx,sy,1,2,"#ffffff"); }
+  }
+  if(c.id==="joe_bart"){
+    // monochrome NASA astronaut
+    px(ox+3,oy+12,14,17,"#e8e8e8"); px(ox+3,oy+12,14,2,"#ffffff"); px(ox+3,oy+27,14,2,"#bdbdbd"); // suit torso
+    px(ox+1,oy+13,3,13,"#dcdcdc"); px(ox+16,oy+13,3,13,"#dcdcdc"); // arms
+    px(ox+1,oy+26,3,3,skin); px(ox+16,oy+26,3,3,skin); // hands
+    px(ox+4,oy+29,5,12,"#e0e0e0"); px(ox+11,oy+29,5,12,"#e0e0e0"); // legs
+    px(ox+3,oy+41,6,2,"#9e9e9e"); px(ox+11,oy+41,6,2,"#9e9e9e"); // boots
+    px(ox+7,oy+16,6,6,"#0d47a1"); px(ox+8,oy+18,4,2,"#ffffff"); px(ox+9,oy+17,2,1,"#ff5252"); // NASA patch
+    px(ox+14,oy+15,3,2,"#212121"); // name tag
+    // helmet ring + head
+    px(ox+2,oy+9,16,4,"#cfd8dc"); px(ox+2,oy+9,16,1,"#ffffff");
+    px(ox+5,oy+1,10,9,skin); px(ox+5,oy,10,3,"#1c1c1c"); px(ox+4,oy+2,2,4,"#1c1c1c"); px(ox+14,oy+2,2,4,"#1c1c1c");
+    px(ox+7,oy+5,2,2,dark); px(ox+11,oy+5,2,2,dark); px(ox+9,oy+8,3,1,"#8d5a3b");
+    if(shiny){px(ox+3,oy+12,14,1,"#ffd23f");px(ox+2,oy+9,16,1,"#ffd23f");}
+    return;
+  }
+  // legs (slim)
+  px(ox+5,oy+28,4,12,shade(outfit,-35)); px(ox+11,oy+28,4,12,shade(outfit,-55));
+  px(ox+4,oy+40,6,2,dark); px(ox+11,oy+40,6,2,dark);
+  // torso (slim, tapered)
+  px(ox+5,oy+14,10,15,outfit); px(ox+5,oy+14,10,2,shade(outfit,35));
+  px(ox+9,oy+14,2,15,accent); px(ox+5,oy+25,10,2,dark); px(ox+9,oy+25,2,2,"#ffd23f");
+  // arms
+  const swing=opts.attack? -4:0;
+  px(ox+2,oy+15+swing,3,11,shade(outfit,-20)); px(ox+15,oy+15,3,11,shade(outfit,-35));
+  px(ox+2,oy+26+swing,3,3,skin); px(ox+15,oy+26,3,3,skin);
+  // weapon in right hand
+  const wx=ox+17, wy=oy+22+(opts.attack?-6:0);
+  if(c.weapon==="sword"||c.weapon==="katana"){ px(wx,wy-12,2,13,"#eceff1"); px(wx,wy-13,2,2,"#ffffff"); px(wx-1,wy+1,4,2,accent); px(wx,wy+3,2,4,dark); }
+  else if(c.weapon==="staff"||c.weapon==="spear"){ px(wx,wy-14,2,22,"#6d4c41"); px(wx-1,wy-17,4,4,accent); px(wx,wy-16,2,2,"#fff"); }
+  else if(c.weapon==="bow"){ px(wx+2,wy-12,2,20,"#6d4c41"); px(wx,wy-12,2,2,"#6d4c41"); px(wx,wy+6,2,2,"#6d4c41"); px(wx+3,wy-11,1,18,"#ffffff"); }
+  else if(c.weapon==="scythe"){ px(wx,wy-12,2,24,dark); px(wx-6,wy-14,8,2,"#eceff1"); px(wx-6,wy-12,2,4,"#eceff1"); }
+  else if(c.weapon==="daggers"){ px(wx,wy-6,2,7,"#eceff1"); px(ox,wy-4,2,7,"#eceff1"); }
+  else if(c.weapon==="orb"){ px(wx-1,wy-8,5,5,accent); px(wx,wy-7,2,2,"#ffffff"); }
+  else { px(wx-1,wy-3,5,5,accent); } // fists glow
+  // head
+  px(ox+5,oy+3,10,10,skin); px(ox+5,oy+11,10,2,shade(skin,-25));
+  // spiky anime hair
+  px(ox+4,oy,12,4,hair); px(ox+3,oy+2,3,7,hair); px(ox+14,oy+2,3,7,hair);
+  px(ox+4,oy-3,3,4,hair); px(ox+8,oy-4,3,5,hair); px(ox+12,oy-3,3,4,hair);
+  px(ox+1,oy-1,3,3,hair); px(ox+16,oy-1,3,3,hair);
+  px(ox+6,oy+4,3,3,hair); px(ox+11,oy+4,3,3,hair); // fringe points
+  px(ox+5,oy,4,1,shade(hair,60));
+  if(evo){ px(ox+4,oy-5,2,3,accent); px(ox+9,oy-6,2,3,accent); px(ox+14,oy-5,2,3,accent); }
+  // eyes / face
+  px(ox+6,oy+7,2,3,dark); px(ox+12,oy+7,2,3,dark);
+  px(ox+6,oy+7,1,1,"#ffffff"); px(ox+12,oy+7,1,1,"#ffffff");
+  px(ox+9,oy+11,2,1,"#8d5a3b");
+  if(shiny){ for(let i=0;i<6;i++) px(ox+((i*5+frame)%20),oy+((i*8+frame*3)%40),1,1,"#ffffff"); }
+}
+function drawEnemy(cv, kind, frame, boss){
+  const c={slime:"#52ff8f",skeleton:"#eceff1",goblin:"#69f0ae",darkknight:"#37474f",dragon:"#ff7043",voiddragon:"#7c4dff"}[kind]||"#ff5252";
+  const W=36,H=48; cv.width=W*4; cv.height=H*4; const x=cv.getContext("2d"); x.imageSmoothingEnabled=false;
+  const px=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a*4,b*4,w*4,h*4);};
+  const bob=(frame%2)?1:0, ox=7, oy=6+bob, s=boss?1:0;
+  x.globalAlpha=.3; px(ox-3,oy-2,26,42,c); x.globalAlpha=1;
+  px(ox+4,oy+26,5,13,"#1b1035"); px(ox+13,oy+26,5,13,"#1b1035");
+  px(ox+3,oy+13,16,15,c); px(ox+3,oy+13,16,3,"#00000055");
+  px(ox,oy+14,3,12,c); px(ox+19,oy+14,3,12,c);
+  px(ox+5,oy+2,12,12,c); px(ox+4,oy,3,5,c); px(ox+15,oy,3,5,c); // horns/ears
+  px(ox+7,oy+6,3,3,"#ff1744"); px(ox+13,oy+6,3,3,"#ff1744");
+  px(ox+8,oy+11,7,2,"#0a0a12"); px(ox+9,oy+11,1,2,"#fff"); px(ox+13,oy+11,1,2,"#fff");
+  if(kind.includes("dragon")){ px(ox-5,oy+8,7,12,c); px(ox+20,oy+8,7,12,c); px(ox+9,oy-3,4,4,"#ffd23f"); }
+  if(boss) px(ox+7,oy-5,8,3,"#ffd23f");
+}
+function hydrateSprites(root){
+  (root||document).querySelectorAll("canvas[data-char]").forEach(cv=>{
+    drawHero(cv, cv.dataset.char, {shiny:cv.dataset.shiny==="1", evolved:cv.dataset.evo==="1", frame:0});
+  });
+  (root||document).querySelectorAll("canvas[data-enemy]").forEach(cv=>{
+    drawEnemy(cv, cv.dataset.enemy, 0, cv.dataset.boss==="1");
+  });
+}
+function heroCardHTML(h, extra){
+  const c=CHARACTERS[h.charId]; if(!c) return "";
+  return `<div class="hero-card glow-${c.rarity}">
+    ${h.serial?`<span class="serial">#${h.serial}</span>`:""}
+    ${h.shiny?`<span class="shiny-tag">✦ SHINY</span>`:""}
+    <canvas class="pixel" data-char="${c.id}" data-shiny="${h.shiny?1:0}" data-evo="${h.evolved?1:0}"></canvas>
+    <div class="hn">${esc(h.evolved?c.evoName:c.name)}</div>
+    <span class="rar r-${c.rarity}">${c.rarity.toUpperCase()}</span>
+    <div class="meta">Lv ${h.level} · ${"★".repeat(h.stars||0)}${h.trait&&h.trait!=="none"?" · "+esc((TRAITS.find(t=>t.id===h.trait)||{}).name||""):""}</div>
+    <div class="meta">PWR ${fmt(heroPower(h, me?me.gear:[]))}</div>${extra||""}</div>`;
+}
+function avatarHTML(u, size){
+  const p=u&&u.pfp;
+  if(p && (p.startsWith("data:")||p.startsWith("http"))) return `<img src="${esc(p)}" alt="">`;
+  return esc(((u&&u.username)||"?").slice(0,1).toUpperCase());
+}
+function bannerStyle(u){
+  const b=u&&u.banner;
+  if(b && (b.startsWith("data:")||b.startsWith("http"))) return `background-image:url('${b.replace(/'/g,"%27")}')`;
+  const presets=["linear-gradient(120deg,#ff4d8d,#7b2ff7,#37e6ff)","linear-gradient(120deg,#0d47a1,#00acc1,#69f0ae)",
+   "linear-gradient(120deg,#b71c1c,#ff7043,#ffd54f)","linear-gradient(120deg,#12002e,#4a148c,#e040fb)",
+   "linear-gradient(120deg,#000,#263238,#eceff1)"];
+  if(b && b.startsWith("preset:")) return `background:${presets[Number(b.slice(7))%presets.length]}`;
+  return `background:${presets[0]}`;
+}
+
+/* ---------- state / firebase ---------- */
+let auth=null, db=null, uid=null, me=null, tab="home", bannerSel="standard", eventSel="jupiter";
+let leaderRows=[], arenaRows=[], tradeRows=[], customEvents=[], cutsceneUrl="assets/joe-bart-cutscene.mp4";
+let saveTimer=null;
+function defaultUser(username){
+  return {username, usernameLower:username.toLowerCase(), title:"", role:"player", banned:false,
+    pfp:"", banner:"preset:0", coins:60000, gems:12000, tickets:130, rerolls:5, speedUnlock:1,
+    heroes:[], gear:[], team:[], inventory:{evo_stone:10,element_core:2}, eventCurrency:{},
+    story:{unlocked:1,stars:{}}, pity:{}, questsClaimed:[], daily:{date:"",counts:{}},
+    stats:{stagesCleared:0,battlesWon:0,summons:0,arenaWins:0,raidFights:0,evolutions:0,trades:0,gearDrops:0},
+    customFeatured:"ryuken", autoNext:false, autoRetry:false, autoAbility:true, power:0, bestStage:0,
+    pendingTradeId:"", createdAt:Date.now()};
+}
+function starterHeroes(){
+  return [makeHero("ren"),makeHero("mika"),makeHero("kaito")];
+}
+function makeHero(charId, opts){
+  opts=opts||{};
+  return {id:uid8(), charId, level:1, xp:0, stars:0, trait:(opts.trait||rollTrait()).id||opts.trait||"none",
+    evolved:false, shiny:!!opts.shiny, serial:opts.serial||null, gear:{weapon:null,armor:null,accessory:null}};
+}
+function heroStats(h, gearList){
+  const c=CHARACTERS[h.charId]; const rp=RARITY_POWER[c.rarity]||1;
+  const lvl=1+(h.level-1)*0.09, stars=1+(h.stars||0)*0.12;
+  const trait=(TRAITS.find(t=>t.id===h.trait)||TRAITS[0]).mult;
+  let mult=rp*lvl*stars*trait*(h.evolved?1.6:1)*(h.shiny?1.25:1);
+  let hp=900*mult, atk=120*mult, def=40*mult, crit=5, lifesteal=0, speed=1, cdCut=0, bossDmg=0;
+  const sets={};
+  for(const slot of ["weapon","armor","accessory"]){
+    const g=(gearList||[]).find(g=>g.id===(h.gear||{})[slot]); if(!g) continue;
+    sets[g.set]=(sets[g.set]||0)+1;
+    for(const p of g.perks){
+      if(p.stat==="dmg") atk*=1+p.val/100; else if(p.stat==="hp") hp*=1+p.val/100;
+      else if(p.stat==="def") def*=1+p.val/100; else if(p.stat==="crit") crit+=p.val;
+      else if(p.stat==="lifesteal") lifesteal+=p.val; else if(p.stat==="speed") speed+=p.val/100;
+      else if(p.stat==="cooldown") cdCut+=p.val; else if(p.stat==="boss") bossDmg+=p.val;
+    }
+  }
+  for(const s in sets){ if(sets[s]>=2){atk*=1.08;hp*=1.08;} if(sets[s]>=3){atk*=1.12;crit+=8;} }
+  return {hp:Math.round(hp),atk:Math.round(atk),def:Math.round(def),crit,lifesteal,speed,cdCut,bossDmg};
+}
+function heroPower(h, gearList){ const s=heroStats(h,gearList); return Math.round(s.atk*3+s.hp/4+s.def*2); }
+function teamPower(u){ return (u.team||[]).reduce((sum,id)=>{const h=(u.heroes||[]).find(h=>h.id===id);
+  return sum+(h?heroPower(h,u.gear):0);},0); }
+const SAVE_FIELDS=["pfp","banner","coins","gems","tickets","rerolls","speedUnlock","heroes","gear","team",
+ "inventory","eventCurrency","story","pity","questsClaimed","daily","stats","customFeatured",
+ "autoNext","autoRetry","autoAbility","power","bestStage","pendingTradeId"];
+function save(immediate){
+  if(!me||!uid) return;
+  me.power=teamPower(me);
+  const write=()=>{ const data={}; for(const f of SAVE_FIELDS) data[f]=me[f];
+    return db.collection("users").doc(uid).update(data).catch(e=>console.warn("save",e)); };
+  if(immediate){ return write(); }
+  clearTimeout(saveTimer); saveTimer=setTimeout(write,600);
+}
+function bumpStat(key, amt){
+  amt=amt||1; me.stats[key]=(me.stats[key]||0)+amt;
+  const today=new Date().toISOString().slice(0,10);
+  if(me.daily.date!==today) me.daily={date:today,counts:{}};
+  me.daily.counts[key]=(me.daily.counts[key]||0)+amt;
+}
+function grantReward(r){
+  if(!r) return;
+  me.coins+=r.coins||0; me.gems+=r.gems||0; me.tickets+=r.tickets||0; me.rerolls+=r.rerolls||0;
+  for(const k in r.items||{}) me.inventory[k]=(me.inventory[k]||0)+r.items[k];
+}
+function rewardText(r){
+  const parts=[]; if(r.coins)parts.push("🪙"+fmt(r.coins)); if(r.gems)parts.push("💎"+fmt(r.gems));
+  if(r.tickets)parts.push("🎟️"+r.tickets); if(r.rerolls)parts.push("🔀"+r.rerolls);
+  for(const k in r.items||{}) parts.push((ITEMS[k]||k)+" x"+r.items[k]);
+  return parts.join(" · ")||"—";
+}
+</script>
+<script>
+/* ---------- auth / accounts ---------- */
+function savedAccounts(){ try{return JSON.parse(localStorage.getItem("apd_accounts")||"[]");}catch(e){return[];} }
+function rememberAccount(username, u, pfp){
+  let list=savedAccounts().filter(a=>a.username.toLowerCase()!==username.toLowerCase());
+  list.unshift({username, uid:u, pfp:pfp||""}); localStorage.setItem("apd_accounts",JSON.stringify(list.slice(0,12)));
+}
+function synthEmail(username){ return username.toLowerCase().replace(/[^a-z0-9_.-]/g,"")+"@animepixeldungeon.game"; }
+async function registerAccount(username,password){
+  username=username.trim();
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(username)) throw new Error("Username: 3-16 letters, numbers or _");
+  if(password.length<6) throw new Error("Password needs 6+ characters");
+  const lower=username.toLowerCase();
+  let cred;
+  try{ cred=await auth.createUserWithEmailAndPassword(synthEmail(username),password); }
+  catch(e){ if(String(e.code||e.message).includes("email-already-in-use"))
+    throw new Error("That username is taken"); throw e; }
+  uid=cred.user.uid;
+  try{ await db.collection("usernames").doc(lower).set({uid,username}); }
+  catch(e){ try{ await cred.user.delete(); }catch(_){} throw new Error("That username is taken"); }
+  me=defaultUser(username); me.heroes=starterHeroes(); me.team=me.heroes.map(h=>h.id); me.power=teamPower(me);
+  await db.collection("users").doc(uid).set(me);
+  // first registrant claims Owner forever
+  try{
+    const claimed=await db.runTransaction(async tx=>{
+      const ref=db.collection("meta").doc("owner"); const snap=await tx.get(ref);
+      if(snap.exists) return false;
+      tx.set(ref,{ownerUid:uid,username,claimedAt:Date.now()}); return true;
+    });
+    if(claimed){ await db.collection("users").doc(uid).update({role:"owner"});
+      me.role="owner";
+      await db.collection("users").doc(uid).update({title:"👑 Owner"});
+      me.title="👑 Owner"; toast("👑 You claimed OWNER!"); }
+  }catch(e){ console.warn("owner claim",e); }
+  rememberAccount(username,uid,me.pfp);
+}
+async function loginAccount(username,password){
+  username=username.trim();
+  const cred=await auth.signInWithEmailAndPassword(synthEmail(username),password);
+  uid=cred.user.uid;
+  const snap=await db.collection("users").doc(uid).get();
+  if(!snap.exists) throw new Error("Account data not found — register first");
+  me=Object.assign(defaultUser(snap.data().username||username),snap.data());
+  rememberAccount(me.username,uid,me.pfp);
+}
+async function loadSession(user){
+  uid=user.uid;
+  const snap=await db.collection("users").doc(uid).get();
+  if(!snap.exists){ me=null; return false; }
+  me=Object.assign(defaultUser(snap.data().username||"Player"),snap.data());
+  rememberAccount(me.username,uid,me.pfp);
+  return true;
+}
+async function loadMeta(){
+  try{ const s=await db.collection("meta").doc("settings").get();
+    if(s.exists&&s.data().cutsceneUrl) cutsceneUrl=s.data().cutsceneUrl; }catch(e){}
+  try{ const s=await db.collection("meta").doc("events").get();
+    customEvents=(s.exists&&s.data().list)||[]; }catch(e){ customEvents=[]; }
+}
+function allEvents(){ return EVENTS.concat(customEvents.map(e=>({id:e.id,name:e.name,banner:e.banner||"custom",
+  featured:e.featured,currency:e.currency||"Event Coins",color:e.color||"#ffd23f",desc:e.desc||"Custom event"}))); }
+
+/* ---------- shell ---------- */
+const TABS=[["home","🏠","Home"],["summon","✨","Summon"],["team","🛡️","Team"],["quests","📜","Quests"],
+ ["events","🎉","Events"],["multi","⚔️","Multi"],["profile","👤","Profile"]];
+function renderShell(){
+  const tb=$("#topbar"), nav=$("#bottomnav");
+  if(!me){ tb.innerHTML=""; nav.innerHTML=""; return; }
+  tb.innerHTML=`<div class="topbar"><div class="who">
+    <div class="avatar">${avatarHTML(me)}</div>
+    <div style="min-width:0"><div class="nm">${esc(me.username)} ${me.role==="owner"?"👑":me.role==="admin"?"🛡️":""}</div>
+    <div class="tt">${esc(me.title||(me.role==="owner"?"OWNER":me.role==="admin"?"Admin":""))} · PWR ${fmt(teamPower(me))}</div></div></div>
+    <div class="currencies"><span class="cur">🪙 <b>${fmt(me.coins)}</b></span>
+    <span class="cur">💎 <b>${fmt(me.gems)}</b></span><span class="cur">🎟️ <b>${fmt(me.tickets)}</b></span></div></div>`;
+  nav.innerHTML=`<div class="bottomnav">${TABS.map(t=>
+    `<button class="${tab===t[0]?"on":""}" onclick="goTab('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("")}</div>`;
+}
+function goTab(t){ tab=t; render(); window.scrollTo(0,0); }
+function render(){
+  renderShell();
+  const v=$("#view");
+  if(!CONFIG_READY) return renderSetup(v);
+  if(!me) return renderAuth(v);
+  if(me.banned){ v.innerHTML=`<div class="card center"><h2>🚫 Account banned</h2>
+    <p class="small">This account was banned by staff.</p>
+    <button class="btn dark" onclick="doLogout()">Log out</button></div>`; return; }
+  ({home:renderHome,summon:renderSummon,team:renderTeam,quests:renderQuests,
+    events:renderEvents,multi:renderMulti,profile:renderProfile}[tab]||renderHome)(v);
+  hydrateSprites(v);
+}
+function renderSetup(v){
+  v.innerHTML=`<h1 class="logo"><span class="a">ANIME</span> <span class="b">PIXEL</span> <span class="c">DUNGEON</span></h1>
+  <p class="sub">Auto-dungeon · Summon · Evolve · Trade</p>
+  <div class="card"><h2>⚙️ Almost ready — Firebase setup needed</h2>
+  <p>This game needs its Firebase project connected before accounts can work. Whoever is setting up the site:</p>
+  <p class="small">1. Create a Firebase project and add a Web app.<br>
+  2. Paste the <b>firebaseConfig</b> into the clearly-marked <b>CONFIG</b> placeholder at the top of <b>index.html</b>.<br>
+  3. Enable Authentication → Email/Password, add <b>drippyrbx.github.io</b> as an authorized domain.<br>
+  4. Create Cloud Firestore and publish <b>firestore.rules</b>.<br>
+  5. Upload to GitHub Pages. Full steps are in <b>README.md</b>.</p>
+  <p class="small">Rizz: register FIRST with username <b>Rizz</b> to claim 👑 Owner before sharing the link.</p></div>
+  <div class="card center"><canvas class="pixel" data-char="ryuken" style="width:110px;height:146px"></canvas>
+  <canvas class="pixel" data-char="joe_bart" style="width:110px;height:146px"></canvas>
+  <div class="small">RYUKEN · JOE BART (Limited)</div></div>`;
+  hydrateSprites(v);
+}
+function renderAuth(v){
+  const saved=savedAccounts();
+  v.innerHTML=`<h1 class="logo"><span class="a">ANIME</span> <span class="b">PIXEL</span> <span class="c">DUNGEON</span></h1>
+  <p class="sub">Summon heroes · Auto-dungeon · Joe Bart awaits 👨‍🚀</p>
+  <div class="card center">
+    <canvas class="pixel" data-char="akari" style="width:84px;height:112px"></canvas>
+    <canvas class="pixel" data-char="joe_bart" style="width:96px;height:128px"></canvas>
+    <canvas class="pixel" data-char="ryujin" style="width:84px;height:112px"></canvas>
+  </div>
+  <div class="card"><h2>🔐 Login / Create account</h2>
+    <div class="err" id="auth-err"></div>
+    <div class="field"><label>USERNAME</label><input id="auth-user" autocomplete="username" placeholder="e.g. Rizz"></div>
+    <div class="field"><label>PASSWORD</label><input id="auth-pass" type="password" autocomplete="current-password" placeholder="6+ characters"></div>
+    <div class="row"><button class="btn green" onclick="doLogin()">▶ LOGIN</button>
+    <button class="btn pink" onclick="doRegister()">✨ CREATE ACCOUNT</button></div>
+    <p class="small mt">New accounts start with 60K coins, 12K gems, 130 tickets and 3 heroes.</p>
+  </div>
+  ${saved.length?`<div class="card"><h2>🔄 Switch account</h2>
+    ${saved.map(a=>`<div class="list-row"><div class="avatar">${avatarHTML(a)}</div>
+      <div class="grow"><b>${esc(a.username)}</b><div class="small">Tap to switch (password needed)</div></div>
+      <button class="btn small cyan noflex" onclick="prefillLogin('${esc(a.username)}')">Switch</button></div>`).join("")}
+  </div>`:""}`;
+  hydrateSprites(v);
+}
+function prefillLogin(u){ $("#auth-user").value=u; $("#auth-pass").focus(); window.scrollTo(0,0); }
+function authError(e){ const el=$("#auth-err"); if(el){el.style.display="block";
+  el.textContent="⚠️ "+String(e.message||e).replace("Firebase: ","");} }
+async function doRegister(){ try{ await registerAccount($("#auth-user").value,$("#auth-pass").value);
+  await loadMeta(); tab="home"; render(); toast("Welcome, "+me.username+"! 🎉"); }catch(e){ authError(e); } }
+async function doLogin(){ try{ await loginAccount($("#auth-user").value,$("#auth-pass").value);
+  await loadMeta(); tab="home"; render(); toast("Welcome back, "+me.username+"!"); }catch(e){ authError(e); } }
+async function doLogout(){ save(true); await auth.signOut(); me=null; uid=null; render(); }
+async function switchTo(username){
+  const pass=prompt("Password for "+username+":"); if(pass===null) return;
+  try{ save(true); await auth.signOut(); await loginAccount(username,pass); await loadMeta();
+    tab="profile"; render(); toast("Switched to "+me.username); }
+  catch(e){ toast("⚠️ "+String(e.message||e)); render(); }
+}
+
+/* ---------- home / story ---------- */
+function stageInfo(n){ const ch=Math.floor((n-1)/5), s=((n-1)%5)+1;
+  return {n,chapter:ch+1,stage:s,boss:s===5,name:CHAPTERS[ch]+" "+(ch+1)+"-"+s}; }
+function renderHome(v){
+  const unlocked=me.story.unlocked||1;
+  let stages="";
+  for(let ch=0;ch<6;ch++){
+    stages+=`<h3>Chapter ${ch+1}: ${CHAPTERS[ch]}</h3>`;
+    for(let s=1;s<=5;s++){ const n=ch*5+s, info=stageInfo(n), stars=me.story.stars[n]||0;
+      stages+=`<button class="stage-btn" ${n>unlocked?"disabled":""} onclick="startStoryStage(${n})">
+        <span style="font-size:20px">${info.boss?"👹":"⚔️"}</span>
+        <span style="flex:1">${info.name}${info.boss?" — BOSS":""}<br>
+        <span class="small">Enemy power ~${fmt(stageEnemyPower(n))} · Rewards 🪙${fmt(800*n)} 🎟️${1+Math.floor(n/3)}</span></span>
+        <span class="st">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span></button>`;
+    }
+  }
+  v.innerHTML=`
+  <div class="profile-banner" style="${bannerStyle(me)}">
+    <div class="pfp-big">${avatarHTML(me)}</div>
+    <div style="position:absolute;right:12px;bottom:10px;text-align:right;text-shadow:2px 2px 0 #000">
+      <div style="font-weight:900;font-size:20px">${esc(me.username)} ${me.role==="owner"?"👑":""}</div>
+      <div class="small" style="color:#fff">${esc(me.title||"")} · Team PWR ${fmt(teamPower(me))}</div></div>
+  </div>
+  <div class="card"><h2>⚙️ Battle settings</h2>
+    <div class="toggle"><span>⏩ Auto Next<br><span class="small">Win → next stage automatically</span></span>
+      <button class="switch ${me.autoNext?"on":""}" onclick="toggleSetting('autoNext')"></button></div>
+    <div class="toggle"><span>🔁 Auto Retry / Farm<br><span class="small">Replay same stage for loot</span></span>
+      <button class="switch ${me.autoRetry?"on":""}" onclick="toggleSetting('autoRetry')"></button></div>
+    <div class="toggle"><span>💥 Auto Ability<br><span class="small">Fire hero abilities when charged</span></span>
+      <button class="switch ${me.autoAbility?"on":""}" onclick="toggleSetting('autoAbility')"></button></div>
+    <div class="row"><button class="btn cyan" onclick="openSpeedShop()">🏎️ Speed Shop (max ${me.speedUnlock}x)</button>
+    <button class="btn pink" onclick="goTab('summon')">✨ Summon</button></div>
+  </div>
+  <div class="card"><h2>📖 Story Mode</h2>${stages}</div>`;
+}
+function toggleSetting(k){ me[k]=!me[k]; save(); render(); }
+function stageEnemyPower(n){ return Math.round(600*Math.pow(1.32,n)); }
+const DIALOGUE=[
+ ["Ren","The dungeon gate is open… stay behind me!"],
+ ["Mika","I can hear something big moving in the dark."],
+ ["Kaito","Whatever it is, it picked the wrong team."],
+ ["???","You dare enter my domain, little heroes?"],
+ ["Ren","We didn't come this far to run. ATTACK!"]];
+function startStoryStage(n){
+  const info=stageInfo(n);
+  if(info.boss||n===1){
+    openModal(`<h2 style="margin-top:0">📖 ${info.name}</h2>
+    ${DIALOGUE.map(d=>`<div class="list-row"><div class="grow"><b class="gold">${esc(d[0])}:</b> ${esc(d[1])}</div></div>`).join("")}
+    <div class="row mt"><button class="btn dark" onclick="closeModal()">Back</button>
+    <button class="btn pink" onclick="closeModal();startBattle({type:'story',stage:${n}})">⚔️ FIGHT</button></div>`);
+  } else startBattle({type:"story",stage:n});
+}
+function openSpeedShop(){
+  const rows=SPEED_TIERS.map(t=>{
+    const owned=me.speedUnlock>=t, p=SPEED_PRICES[t];
+    const next=SPEED_TIERS[SPEED_TIERS.indexOf(me.speedUnlock)+1]===t;
+    return `<div class="list-row"><div class="grow"><b style="font-size:18px">${t}x speed</b>
+      <div class="small">${t===1?"Free for everyone":owned?"Unlocked forever":next?"Next unlock":"Unlock previous speed first"}</div></div>
+      ${owned?`<span class="pill">✅ OWNED</span>`:
+        `<button class="btn small" ${next?"":"disabled"} onclick="buySpeed(${t},'coins')">🪙 ${fmt(p.coins)}</button>
+         <button class="btn small cyan" ${next?"":"disabled"} onclick="buySpeed(${t},'gems')">💎 ${fmt(p.gems)}</button>`}
+    </div>`;}).join("");
+  openModal(`<h2 style="margin-top:0">🏎️ Speed Shop</h2>
+    <p class="small">Permanent per-account battle speed unlocks, bought in order. You have 🪙${fmt(me.coins)} · 💎${fmt(me.gems)}</p>
+    ${rows}<button class="btn dark big mt" onclick="closeModal();render()">Close</button>`);
+}
+function buySpeed(tier,payWith){
+  const chk=canBuySpeed(me.speedUnlock,tier,me.coins,me.gems,payWith);
+  if(!chk.ok) return toast("⚠️ "+chk.reason);
+  if(payWith==="gems") me.gems-=chk.cost; else me.coins-=chk.cost;
+  me.speedUnlock=tier; save(true); toast("🏎️ "+tier+"x speed unlocked!"); openSpeedShop(); renderShell();
+}
+</script>
+<script>
+/* ---------- summon ---------- */
+let payWith="tickets";
+function bannerFeatured(id){
+  if(id==="custom") return me.customFeatured||"ryuken";
+  return BANNERS[id].featured;
+}
+function renderSummon(v){
+  const b=BANNERS[bannerSel], feat=bannerFeatured(bannerSel), fc=feat?CHARACTERS[feat]:null;
+  const rates=BANNER_RATES[b.kind];
+  v.innerHTML=`<div class="card"><h2>✨ Summon</h2>
+    <div class="tabs">${Object.keys(BANNERS).map(id=>
+      `<button class="${bannerSel===id?"on":""}" onclick="bannerSel='${id}';render()">${BANNERS[id].name.replace(" Banner","")}</button>`).join("")}</div>
+    <div class="banner-art" style="background:linear-gradient(160deg,${b.color}33,#1d1145)">
+      ${fc?`<canvas class="pixel" data-char="${fc.id}"></canvas>
+      <div class="bt">${esc(fc.name)}</div><span class="rar r-${fc.rarity}">${fc.rarity.toUpperCase()}</span>
+      <div class="small" style="color:#fff">Featured · ${esc(fc.element)} · Ability: ${esc(fc.ability)}</div>`
+      :`<div class="bt">All Heroes</div><div class="small" style="color:#fff">Every rarity up to Ultra</div>`}
+    </div>
+    ${bannerSel==="custom"?`<div class="field"><label>PICK YOUR FEATURED CHARACTER</label>
+      <select onchange="me.customFeatured=this.value;save();render()">
+      ${CHAR_LIST.filter(c=>c.rarity!=="Limited").map(c=>
+        `<option value="${c.id}" ${me.customFeatured===c.id?"selected":""}>${esc(c.name)} (${c.rarity})</option>`).join("")}
+      </select></div>`:""}
+    <p class="small">Rates: ${Object.entries(rates).filter(([,r])=>r>0).map(([r,p])=>r+" "+p+"%").join(" · ")}
+    · Pity: Epic+ at 100, featured/top at 200 (now ${me.pity[bannerSel]||0})</p>
+    <div class="tabs"><button class="${payWith==="tickets"?"on":""}" onclick="payWith='tickets';render()">🎟️ Tickets (${fmt(me.tickets)})</button>
+    <button class="${payWith==="gems"?"on":""}" onclick="payWith='gems';render()">💎 Gems (${fmt(me.gems)})</button></div>
+    <div class="row">
+      <button class="btn" onclick="doSummon(1)">x1<br><span class="small">${payWith==="tickets"?"1 🎟️":"100 💎"}</span></button>
+      <button class="btn cyan" onclick="doSummon(10)">x10<br><span class="small">${payWith==="tickets"?"10 🎟️":"1000 💎"}</span></button>
+      <button class="btn pink" onclick="doSummon(100)">x100<br><span class="small">${payWith==="tickets"?"100 🎟️":"10000 💎"}</span></button>
+    </div></div>
+  <div class="card"><h2>📚 Hero roster</h2><div class="grid">
+    ${CHAR_LIST.map(c=>{const owned=me.heroes.find(h=>h.charId===c.id);
+      return `<div class="hero-card glow-${c.rarity}" style="${owned?"":"opacity:.55"}">
+      <canvas class="pixel" data-char="${c.id}"></canvas><div class="hn">${esc(c.name)}</div>
+      <span class="rar r-${c.rarity}">${c.rarity.toUpperCase()}</span>
+      <div class="meta">${owned?"Owned x"+me.heroes.filter(h=>h.charId===c.id).length:"Not owned"}</div></div>`;}).join("")}
+  </div></div>`;
+}
+async function claimSerial(charId){
+  const ref=db.collection("meta").doc("serials");
+  return db.runTransaction(async tx=>{
+    const snap=await tx.get(ref);
+    const cur=snap.exists?(snap.data()[charId]||0):0;
+    const next=nextSerial(cur);
+    if(snap.exists) tx.update(ref,{[charId]:next}); else tx.set(ref,{[charId]:next});
+    return next;
+  });
+}
+async function doSummon(count){
+  const costTickets=count, costGems=count*100;
+  if(payWith==="tickets"&&me.tickets<costTickets) return toast("⚠️ Not enough tickets — do quests/events!");
+  if(payWith==="gems"&&me.gems<costGems) return toast("⚠️ Not enough gems");
+  if(payWith==="tickets") me.tickets-=costTickets; else me.gems-=costGems;
+  const b=BANNERS[bannerSel], feat=bannerFeatured(bannerSel);
+  const results=[]; let pity=me.pity[bannerSel]||0;
+  for(let i=0;i<count;i++){
+    pity++;
+    let rarity=rollRarity(Math.random,b.kind,pity-1);
+    let pool=CHAR_LIST.filter(c=>c.rarity===rarity);
+    let char;
+    if(feat&&CHARACTERS[feat].rarity===rarity&&Math.random()<0.5) char=CHARACTERS[feat];
+    else char=pool[Math.floor(Math.random()*pool.length)];
+    if(rarity==="Ultra"||rarity==="Limited") pity=0;
+    const hero=makeHero(char.id);
+    if(char.rarity==="Limited"){
+      hero.shiny=rollShiny(Math.random);
+      try{ hero.serial=await claimSerial(char.id); }
+      catch(e){ console.warn("serial",e); hero.serial=null; }
+    }
+    // duplicate -> stars/shards on existing copy, keep limited copies separate (serials!)
+    const existing=me.heroes.find(h=>h.charId===char.id&&!h.serial);
+    if(existing&&char.rarity!=="Limited"){
+      if(existing.stars<5){ existing.stars++; hero._dupe="★ up!"; }
+      else { me.inventory["shard_"+char.id]=(me.inventory["shard_"+char.id]||0)+1; hero._dupe="+1 shard"; }
+      results.push(hero);
+    } else { me.heroes.push(hero); results.push(hero); }
+    bumpStat("summons",1);
+  }
+  me.pity[bannerSel]=pity;
+  if(me.team.length<5){ for(const h of me.heroes){ if(me.team.length>=5)break;
+    if(!me.team.includes(h.id)) me.team.push(h.id); } }
+  save(true); renderShell();
+  const joe=results.find(h=>h.charId==="joe_bart");
+  const showReveal=()=>{
+    const best=[...results].sort((a,b2)=>RARITY_POWER[CHARACTERS[b2.charId].rarity]-RARITY_POWER[CHARACTERS[a.charId].rarity])[0];
+    openModal(`<h2 style="margin-top:0" class="center">✨ Summon x${count} ✨</h2>
+      <p class="center small">Best pull: <b class="gold">${esc(CHARACTERS[best.charId].name)}</b>
+      ${best.serial?" · Serial #"+best.serial:""}${best.shiny?" · ✦ SHINY!":""}</p>
+      <div class="reveal-grid">${results.map(h=>heroCardHTML(h,h._dupe?`<div class="meta">${h._dupe}</div>`:"")).join("")}</div>
+      <button class="btn pink big mt" onclick="closeModal();render()">AWESOME!</button>`);
+  };
+  if(joe) playCutscene(showReveal); else showReveal();
+}
+let cutsceneDone=null;
+function playCutscene(done){
+  cutsceneDone=done;
+  const wrap=$("#cutscene"), vid=$("#cutscene-video");
+  vid.src=cutsceneUrl; wrap.classList.add("open");
+  vid.onended=()=>skipCutscene();
+  const p=vid.play(); if(p) p.catch(()=>{ vid.muted=true; vid.play().catch(()=>skipCutscene()); });
+}
+function skipCutscene(){
+  const vid=$("#cutscene-video"); vid.pause(); vid.removeAttribute("src"); vid.load();
+  $("#cutscene").classList.remove("open");
+  if(cutsceneDone){ const d=cutsceneDone; cutsceneDone=null; d(); }
+}
+
+/* ---------- team / heroes / gear / traits / evolution ---------- */
+let teamFilter="all";
+function renderTeam(v){
+  const teamHeroes=me.team.map(id=>me.heroes.find(h=>h.id===id)).filter(Boolean);
+  v.innerHTML=`
+  <div class="card"><h2>🛡️ Battle Team (${teamHeroes.length}/5) · PWR ${fmt(teamPower(me))}</h2>
+    <div class="grid">${teamHeroes.map(h=>heroCardHTML(h,
+      `<button class="btn small dark mt" onclick="openHero('${h.id}')">Details</button>
+       <button class="btn small red mt" onclick="teamRemove('${h.id}')">Remove</button>`)).join("")||'<p class="small">No team yet — add heroes below.</p>'}</div>
+    <button class="btn cyan big mt" onclick="autoTeam()">⚡ Auto-build best team</button>
+  </div>
+  <div class="card"><h2>🎒 All Heroes (${me.heroes.length})</h2>
+    <div class="tabs">${["all",...RARITIES].map(r=>
+      `<button class="${teamFilter===r?"on":""}" onclick="teamFilter='${r}';render()">${r}</button>`).join("")}</div>
+    <div class="grid">${me.heroes.filter(h=>teamFilter==="all"||CHARACTERS[h.charId].rarity===teamFilter)
+      .sort((a,b)=>heroPower(b,me.gear)-heroPower(a,me.gear))
+      .map(h=>heroCardHTML(h,`<button class="btn small dark mt" onclick="openHero('${h.id}')">Details</button>
+        ${me.team.includes(h.id)?'<div class="meta">In team</div>':
+        `<button class="btn small green mt" onclick="teamAdd('${h.id}')">+ Team</button>`}`)).join("")}</div>
+  </div>
+  <div class="card"><h2>🎽 Gear Inventory (${me.gear.length})</h2>
+    ${me.gear.length?me.gear.map(g=>gearRowHTML(g)).join(""):'<p class="small">No gear yet — clear stages for drops!</p>'}
+  </div>
+  <div class="card"><h2>🧬 Evolution Items</h2>
+    ${Object.keys(ITEMS).map(k=>`<span class="pill">${ITEMS[k]}: ${me.inventory[k]||0}</span>`).join("")}
+    <p class="small">Shards: ${Object.keys(me.inventory).filter(k=>k.startsWith("shard_"))
+      .map(k=>esc((CHARACTERS[k.slice(6)]||{}).name||k)+" x"+me.inventory[k]).join(", ")||"none"}</p>
+  </div>`;
+}
+function teamAdd(id){ if(me.team.length>=5) return toast("Team is full (5)");
+  if(!me.team.includes(id)) me.team.push(id); save(); render(); }
+function teamRemove(id){ me.team=me.team.filter(x=>x!==id); save(); render(); }
+function autoTeam(){ me.team=[...me.heroes].sort((a,b)=>heroPower(b,me.gear)-heroPower(a,me.gear))
+  .slice(0,5).map(h=>h.id); save(); render(); toast("⚡ Best team set!"); }
+function gearRowHTML(g, heroId){
+  const equippedBy=me.heroes.find(h=>Object.values(h.gear||{}).includes(g.id));
+  let compare="";
+  if(heroId){ const h=me.heroes.find(h=>h.id===heroId);
+    if(h){ const cur=me.gear.find(x=>x.id===h.gear[g.slot]);
+      const before=heroPower(h,me.gear);
+      const trial=JSON.parse(JSON.stringify(h)); trial.gear[g.slot]=g.id;
+      const delta=heroPower(trial,me.gear)-before;
+      compare=`<div class="small">vs current ${cur?esc(cur.name):"empty"}: power ${delta>=0?"+":""}${delta}</div>`; } }
+  return `<div class="list-row"><div class="grow">
+    <b>${esc(g.name)}</b> <span class="rar r-${g.rarity}">${g.rarity.toUpperCase()}</span>
+    <div class="small">${g.slot} · ${esc(g.set)} set · PWR ${g.power}${equippedBy?" · equipped on "+esc(CHARACTERS[equippedBy.charId].name):""}</div>
+    <div class="small">${g.perks.map(p=>"+"+p.val+"% "+p.stat).join(" · ")}</div>${compare}</div>
+    ${heroId?`<button class="btn small green noflex" onclick="equipGear('${heroId}','${g.id}')">Equip</button>`:
+    `<button class="btn small dark noflex" onclick="salvageGear('${g.id}')">Salvage 🪙${g.power*10}</button>`}
+  </div>`;
+}
+function salvageGear(id){
+  const g=me.gear.find(g=>g.id===id); if(!g) return;
+  me.heroes.forEach(h=>{ for(const s in h.gear) if(h.gear[s]===id) h.gear[s]=null; });
+  me.gear=me.gear.filter(g2=>g2.id!==id); me.coins+=g.power*10; save(); render(); toast("Salvaged for 🪙"+fmt(g.power*10));
+}
+function equipGear(heroId,gearId){
+  const h=me.heroes.find(h=>h.id===heroId), g=me.gear.find(g=>g.id===gearId); if(!h||!g) return;
+  me.heroes.forEach(o=>{ for(const s in o.gear) if(o.gear[s]===gearId) o.gear[s]=null; });
+  h.gear[g.slot]=gearId; save(true); openHero(heroId); renderShell(); toast("🎽 Equipped "+g.name);
+}
+function unequipGear(heroId,slot){ const h=me.heroes.find(h=>h.id===heroId); if(h)h.gear[slot]=null;
+  save(); openHero(heroId); renderShell(); }
+function openHero(id){
+  const h=me.heroes.find(h=>h.id===id); if(!h) return;
+  const c=CHARACTERS[h.charId], s=heroStats(h,me.gear);
+  const trait=TRAITS.find(t=>t.id===h.trait)||TRAITS[0];
+  const lvlCost=h.level*400;
+  const evo=evolutionCheck(c.rarity,me.inventory,me.coins,h.level,me.inventory["shard_"+c.id]||0);
+  openModal(`
+   <div class="center" style="position:relative">
+     ${h.serial?`<span class="serial">#${h.serial}</span>`:""}${h.shiny?`<span class="shiny-tag">✦ SHINY +25%</span>`:""}
+     <canvas class="pixel" data-char="${c.id}" data-shiny="${h.shiny?1:0}" data-evo="${h.evolved?1:0}" style="width:130px;height:173px"></canvas>
+     <h2 style="margin:4px 0">${esc(h.evolved?c.evoName:c.name)}</h2>
+     <span class="rar r-${c.rarity}">${c.rarity.toUpperCase()}</span>
+     <span class="pill">${esc(c.element)}</span><span class="pill">Lv ${h.level}</span><span class="pill">${"★".repeat(h.stars||0)||"☆"}</span>
+   </div>
+   <div class="kv"><span>❤️ HP</span><b>${fmt(s.hp)}</b></div>
+   <div class="kv"><span>⚔️ ATK</span><b>${fmt(s.atk)}</b></div>
+   <div class="kv"><span>🛡️ DEF</span><b>${fmt(s.def)}</b></div>
+   <div class="kv"><span>🎯 Crit</span><b>${s.crit}%</b></div>
+   <div class="kv"><span>💪 Power</span><b class="gold">${fmt(heroPower(h,me.gear))}</b></div>
+   <h3>💥 Ability: ${esc(c.ability)}${h.evolved?" (Evolved)":""}</h3>
+   <p class="small">${["Epic","Legendary","Mythic","Ultra","Limited"].includes(c.rarity)?
+     "Activatable in battle — tap when the charge bar is full. Type: "+c.abilityType+"." :
+     "Basic attacks only. Epic+ heroes get activatable abilities."}</p>
+   <h3>🧬 Trait: ${esc(trait.name)} (${trait.tier})</h3>
+   <p class="small">${esc(trait.desc)} · Reroll tokens: 🔀 ${me.rerolls}</p>
+   <div class="row"><button class="btn cyan" onclick="rerollTrait('${h.id}')">🔀 Reroll (1)</button>
+   <button class="btn dark" onclick="autoRerollTrait('${h.id}')">Auto-reroll…</button></div>
+   <h3>⬆️ Level up</h3>
+   <button class="btn green big" ${me.coins<lvlCost?"disabled":""} onclick="levelUp('${h.id}')">Level ${h.level} → ${h.level+1} · 🪙${fmt(lvlCost)}</button>
+   <h3>🎽 Gear</h3>
+   ${["weapon","armor","accessory"].map(slot=>{
+     const g=me.gear.find(g=>g.id===h.gear[slot]);
+     return `<div class="list-row"><div class="grow"><b style="text-transform:capitalize">${slot}</b>
+       <div class="small">${g?esc(g.name)+" · "+g.perks.map(p=>"+"+p.val+"% "+p.stat).join(", "):"Empty"}</div></div>
+       ${g?`<button class="btn small red noflex" onclick="unequipGear('${h.id}','${slot}')">Unequip</button>`:""}</div>
+       ${me.gear.filter(g2=>g2.slot===slot&&g2.id!==h.gear[slot]).slice(0,6).map(g2=>gearRowHTML(g2,h.id)).join("")}`;
+   }).join("")}
+   <h3>🌟 Evolution ${h.evolved?"— EVOLVED ✅":"→ "+esc(c.evoName)}</h3>
+   ${h.evolved?'<p class="small">This hero has reached their evolved form.</p>':`
+   <p class="small">Needs: Evolution Stone x${evo.req.stones} (have ${me.inventory.evo_stone||0})
+   ${evo.req.core?"· Element Core x"+evo.req.core+" (have "+(me.inventory.element_core||0)+")":""}
+   ${evo.req.rare?"· Rare Core x"+evo.req.rare+" (have "+(me.inventory.rare_core||0)+")":""}
+   ${evo.req.shards?"· "+esc(c.name)+" shards x"+evo.req.shards+" (have "+(me.inventory["shard_"+c.id]||0)+")":""}
+   · 🪙${fmt(evo.req.coins)} · Lv ${evo.req.level}+</p>
+   ${evo.ok?`<button class="btn pink big" onclick="evolveHero('${h.id}')">🌟 EVOLVE!</button>`
+     :`<p class="small">Missing: ${evo.missing.join(", ")}</p>
+       <button class="btn big" disabled>EVOLVE</button>`}`}
+   <button class="btn dark big mt" onclick="closeModal();render()">Close</button>`);
+}
+function levelUp(id){ const h=me.heroes.find(h=>h.id===id); const cost=h.level*400;
+  if(me.coins<cost) return toast("⚠️ Not enough coins");
+  me.coins-=cost; h.level++; save(true); openHero(id); renderShell(); }
+function rerollTrait(id){
+  if(me.rerolls<1) return toast("⚠️ No reroll tokens — quests/events drop them");
+  me.rerolls--; const h=me.heroes.find(h=>h.id===id); h.trait=rollTrait().id;
+  save(true); openHero(id); renderShell();
+  toast("🧬 New trait: "+(TRAITS.find(t=>t.id===h.trait)||{}).name);
+}
+function autoRerollTrait(id){
+  openModal(`<h2 style="margin-top:0">🔀 Auto-reroll trait</h2>
+  <p class="small">Keeps rerolling (1 token each, you have 🔀${me.rerolls}) until the trait tier is at least:</p>
+  ${TRAIT_TIERS.map(t=>`<button class="btn dark big" style="margin-bottom:8px" onclick="runAutoReroll('${id}','${t}')">${t}+</button>`).join("")}
+  <button class="btn big" onclick="openHero('${id}')">Back</button>`);
+}
+function runAutoReroll(id,minTier){
+  const h=me.heroes.find(h=>h.id===id); const minIdx=TRAIT_TIERS.indexOf(minTier);
+  let used=0;
+  while(me.rerolls>0&&used<500){
+    me.rerolls--; used++; h.trait=rollTrait().id;
+    if(TRAIT_TIERS.indexOf((TRAITS.find(t=>t.id===h.trait)||TRAITS[0]).tier)>=minIdx) break;
+  }
+  save(true); openHero(id); renderShell();
+  toast("🔀 Used "+used+" rerolls → "+(TRAITS.find(t=>t.id===h.trait)||{}).name);
+}
+function evolveHero(id){
+  const h=me.heroes.find(h=>h.id===id), c=CHARACTERS[h.charId];
+  const chk=evolutionCheck(c.rarity,me.inventory,me.coins,h.level,me.inventory["shard_"+c.id]||0);
+  if(!chk.ok) return toast("⚠️ Missing: "+chk.missing.join(", "));
+  me.inventory.evo_stone-=chk.req.stones;
+  if(chk.req.core) me.inventory.element_core-=chk.req.core;
+  if(chk.req.rare) me.inventory.rare_core-=chk.req.rare;
+  if(chk.req.shards) me.inventory["shard_"+c.id]-=chk.req.shards;
+  me.coins-=chk.req.coins; h.evolved=true; bumpStat("evolutions",1);
+  save(true); openHero(id); renderShell(); toast("🌟 "+c.evoName+"!");
+}
+const GEAR_SETS=["Dragon","Void","Star","Ember","Frost","Storm"];
+const GEAR_NAMES={weapon:["Blade","Katana","Spear","Staff","Bow"],armor:["Armor","Cloak","Plate","Robe"],accessory:["Amulet","Ring","Charm","Orb"]};
+function makeGear(stageN){
+  const slots=["weapon","armor","accessory"], slot=slots[Math.floor(Math.random()*3)];
+  const roll=Math.random()*100;
+  const rarity=roll<2?"Mythic":roll<10?"Legendary":roll<30?"Epic":roll<60?"Rare":"Common";
+  const set=GEAR_SETS[Math.floor(Math.random()*GEAR_SETS.length)];
+  const perkPool=["dmg","hp","def","crit","lifesteal","speed","cooldown","boss"];
+  const nPerks=rarity==="Common"?1:rarity==="Rare"?2:3;
+  const perks=[]; const used=new Set();
+  const scale={Common:3,Rare:6,Epic:10,Legendary:16,Mythic:25}[rarity];
+  for(let i=0;i<nPerks;i++){ let st; do{st=perkPool[Math.floor(Math.random()*perkPool.length)];}while(used.has(st));
+    used.add(st); perks.push({stat:st,val:Math.round(scale*(0.6+Math.random()*0.9))}); }
+  const power=Math.round(perks.reduce((s,p)=>s+p.val,0)*4+ (stageN||1)*2);
+  return {id:uid8(),slot,rarity,set,perks,power,
+    name:set+" "+GEAR_NAMES[slot][Math.floor(Math.random()*GEAR_NAMES[slot].length)]};
+}
+</script>
+<script>
+/* ---------- battle engine ---------- */
+let battle=null, farmSession={runs:0,coins:0,gems:0,tickets:0,gear:0};
+function enemyTeamFor(ctx){
+  const kinds=["slime","goblin","skeleton","darkknight","dragon"];
+  if(ctx.type==="raid") return [{name:"VOID DRAGON",kind:"voiddragon",boss:true,
+    hp:250000,atk:900,def:120}];
+  if(ctx.type==="arena"){
+    return ctx.opponentHeroes.map(h=>{ const s=heroStats(h,ctx.opponentGear||[]);
+      return {name:CHARACTERS[h.charId].name,kind:"darkknight",charId:h.charId,
+        shiny:h.shiny,evolved:h.evolved,hp:s.hp,atk:s.atk,def:s.def,heroRef:h}; });
+  }
+  const n=ctx.stage||1, info=ctx.type==="story"?stageInfo(n):null;
+  const count=info&&info.boss?3:Math.min(5,2+Math.floor(n/4));
+  const base=stageEnemyPower(n);
+  const list=[];
+  for(let i=0;i<count;i++){
+    const boss=info&&info.boss&&i===0;
+    list.push({name:boss?CHAPTERS[info.chapter-1]+" Boss":["Slime","Goblin","Skeleton","Dark Knight","Dragon"][i%5],
+      kind:boss?"dragon":kinds[(n+i)%kinds.length],boss,
+      hp:Math.round(base*(boss?2.6:0.55)),atk:Math.round(base*0.055*(boss?1.7:1)),def:Math.round(base*0.02)});
+  }
+  return list;
+}
+function startBattle(ctx){
+  const teamHeroes=me.team.map(id=>me.heroes.find(h=>h.id===id)).filter(Boolean);
+  if(!teamHeroes.length) return toast("⚠️ Build a team first (Team tab)");
+  const fighters=teamHeroes.map((h,i)=>{ const s=heroStats(h,me.gear);
+    return {side:"ally",hero:h,charId:h.charId,name:CHARACTERS[h.charId].name,
+      hp:s.hp,maxHp:s.hp,atk:s.atk,def:s.def,crit:s.crit,lifesteal:s.lifesteal,
+      speed:s.speed,cdCut:s.cdCut,bossDmg:s.bossDmg,charge:0,timer:Math.random()*0.6,idx:i,alive:true}; });
+  const foes=enemyTeamFor(ctx).map((e,i)=>({side:"enemy",...e,maxHp:e.hp,crit:5,lifesteal:0,
+    speed:1,cdCut:0,bossDmg:0,charge:0,timer:0.4+Math.random()*0.8,idx:i,alive:true}));
+  battle={ctx,fighters,foes,speed:Math.min(me.speedUnlock,10),frame:0,over:false,damageDealt:0,
+    title:ctx.type==="story"?stageInfo(ctx.stage).name:ctx.type==="event"?ctx.eventName+" Stage "+ctx.stage:
+      ctx.type==="arena"?"Arena vs "+ctx.opponentName:"Void Dragon Raid"};
+  const el=$("#battle"); el.classList.add("open");
+  el.innerHTML=`
+   <div class="battle-top">
+     <b style="flex:1;text-shadow:2px 2px 0 #000">⚔️ ${esc(battle.title)}</b>
+     <button class="btn small dark" onclick="cycleSpeed()">${battle.speed}x ▶</button>
+     <button class="btn small ${me.autoNext?"green":"dark"}" onclick="battleToggle('autoNext')">AUTO NEXT ${me.autoNext?"ON":"OFF"}</button>
+     <button class="btn small ${me.autoRetry?"green":"dark"}" onclick="battleToggle('autoRetry')">AUTO RETRY ${me.autoRetry?"ON":"OFF"}</button>
+     <button class="btn small red" onclick="fleeBattle()">Flee</button>
+   </div>
+   <div class="small" style="padding:0 12px">Farm session: runs ${farmSession.runs} · 🪙${fmt(farmSession.coins)} 💎${fmt(farmSession.gems)} 🎟️${farmSession.tickets} 🎽${farmSession.gear}</div>
+   <div class="battle-stage" id="battle-stage"></div>
+   <div class="ability-row" id="ability-row"></div>`;
+  renderBattle();
+  battle.timer=setInterval(battleTick,100);
+}
+function battleToggle(k){ me[k]=!me[k]; save(); if(battle) startBattleRefreshTop(); }
+function startBattleRefreshTop(){ if(!battle)return; const ctx=battle.ctx;
+  // re-render top buttons only by restarting header text via renderBattle
+  renderBattle(); }
+function cycleSpeed(){
+  const unlocked=SPEED_TIERS.filter(t=>t<=me.speedUnlock);
+  const i=unlocked.indexOf(battle.speed);
+  battle.speed=unlocked[(i+1)%unlocked.length];
+  toast("🏎️ Battle speed "+battle.speed+"x"+(me.speedUnlock<10?" (buy more in Speed Shop)":""));
+  renderBattle();
+}
+function fleeBattle(){ if(battle) clearInterval(battle.timer); battle=null;
+  $("#battle").classList.remove("open"); $("#battle").innerHTML=""; render(); }
+function renderBattle(){
+  if(!battle) return;
+  const stage=$("#battle-stage"); if(!stage) return;
+  const pos=(f,i,total)=>{
+    if(f.side==="ally") return `left:${4+(i%2)*13}%;bottom:${8+Math.floor(i/2)*24}%`;
+    return `right:${4+(i%2)*13}%;bottom:${8+Math.floor(i/2)*24}%`;
+  };
+  stage.innerHTML=[...battle.fighters,...battle.foes].map(f=>{
+    const i=f.idx;
+    const sprite=f.side==="ally"||f.charId
+      ?`<canvas class="pixel" data-char="${f.charId}" data-shiny="${f.hero&&f.hero.shiny||f.shiny?1:0}" data-evo="${f.hero&&f.hero.evolved||f.evolved?1:0}"></canvas>`
+      :`<canvas class="pixel" data-enemy="${f.kind}" data-boss="${f.boss?1:0}"></canvas>`;
+    return `<div class="fighter" style="${pos(f,i)};opacity:${f.alive?1:0.25};filter:${f.alive?"":"grayscale(1)"}">
+      <div class="fn">${esc(f.name)}${f.hero&&f.hero.serial?" #"+f.hero.serial:""}</div>
+      <div class="hpbar"><i style="width:${Math.max(0,f.hp/f.maxHp*100)}%"></i></div>${sprite}</div>`;
+  }).join("");
+  hydrateSprites(stage);
+  // animate frames
+  stage.querySelectorAll("canvas[data-char]").forEach((cv,i)=>{
+    const f=[...battle.fighters,...battle.foes].filter(x=>x.side==="ally"||x.charId)[i];
+    if(f) drawHero(cv,f.charId,{shiny:!!(f.hero&&f.hero.shiny||f.shiny),
+      evolved:!!(f.hero&&f.hero.evolved||f.evolved),frame:battle.frame,attack:f.justAttacked});
+  });
+  stage.querySelectorAll("canvas[data-enemy]").forEach((cv,i)=>{
+    const f=battle.foes.filter(x=>!x.charId)[i];
+    if(f) drawEnemy(cv,f.kind,battle.frame,f.boss);
+  });
+  const row=$("#ability-row");
+  row.innerHTML=battle.fighters.map((f,i)=>{
+    const c=CHARACTERS[f.charId];
+    const canUse=["Epic","Legendary","Mythic","Ultra","Limited"].includes(c.rarity);
+    return `<button class="ability ${canUse&&f.charge>=100&&f.alive?"ready":""}"
+      ${canUse&&f.charge>=100&&f.alive?"":"disabled"} onclick="useAbility(${i})">
+      ${esc(c.name)}<br>${canUse?esc(c.ability):"Basic"}
+      <div class="chargebar"><i style="width:${Math.min(100,f.charge)}%"></i></div></button>`;
+  }).join("");
+  const top=$("#battle .battle-top");
+  if(top) top.innerHTML=`<b style="flex:1;text-shadow:2px 2px 0 #000">⚔️ ${esc(battle.title)}</b>
+     <button class="btn small dark" onclick="cycleSpeed()">${battle.speed}x ▶</button>
+     <button class="btn small ${me.autoNext?"green":"dark"}" onclick="battleToggle('autoNext')">AUTO NEXT ${me.autoNext?"ON":"OFF"}</button>
+     <button class="btn small ${me.autoRetry?"green":"dark"}" onclick="battleToggle('autoRetry')">AUTO RETRY ${me.autoRetry?"ON":"OFF"}</button>
+     <button class="btn small red" onclick="fleeBattle()">Flee</button>`;
+}
+function dealDamage(att,def,mult){
+  let dmg=att.atk*(mult||1)*(0.9+Math.random()*0.25);
+  if(def.boss&&att.bossDmg) dmg*=1+att.bossDmg/100;
+  const crit=Math.random()*100<(att.crit||5);
+  if(crit) dmg*=1.8;
+  dmg=Math.max(1,Math.round(dmg-def.def*0.35));
+  def.hp-=dmg;
+  if(att.side==="ally") battle.damageDealt+=dmg;
+  if(att.lifesteal) att.hp=Math.min(att.maxHp,att.hp+dmg*att.lifesteal/100);
+  if(def.hp<=0){ def.hp=0; def.alive=false; }
+  const stage=$("#battle-stage");
+  if(stage){ const d=document.createElement("div"); d.className="dmg";
+    d.textContent=(crit?"CRIT ":"")+"-"+fmt(dmg);
+    d.style.left=(def.side==="enemy"?62:22)+Math.random()*14+"%";
+    d.style.bottom=(38+Math.random()*26)+"%"; stage.appendChild(d);
+    setTimeout(()=>d.remove(),820); }
+  return dmg;
+}
+function useAbility(i){
+  if(!battle||battle.over) return;
+  const f=battle.fighters[i]; if(!f||!f.alive||f.charge<100) return;
+  const c=CHARACTERS[f.charId]; f.charge=0; f.justAttacked=true;
+  const foes=battle.foes.filter(x=>x.alive), allies=battle.fighters.filter(x=>x.alive);
+  const big=["Mythic","Ultra","Limited"].includes(c.rarity);
+  if(big) toast("💥 "+c.name+": "+c.ability+"!");
+  if(c.abilityType==="aoe") foes.forEach(t=>dealDamage(f,t,big?3.2:2.2));
+  else if(c.abilityType==="burst"){ const t=foes.sort((a,b)=>a.hp-b.hp)[0]; if(t)dealDamage(f,t,big?5:3.6); }
+  else if(c.abilityType==="heal"){ allies.forEach(a=>a.hp=Math.min(a.maxHp,a.hp+a.maxHp*0.35));
+    foes.forEach(t=>dealDamage(f,t,1.2)); }
+  else if(c.abilityType==="stun"){ foes.forEach(t=>{dealDamage(f,t,1.6); t.timer+=2.2;}); }
+  else foes.forEach(t=>dealDamage(f,t,2));
+  checkBattleEnd(); renderBattle();
+}
+function battleTick(){
+  if(!battle||battle.over) return;
+  battle.frame++;
+  const steps=battle.speed; // each tick = speed combat steps
+  for(let s=0;s<steps;s++){
+    if(battle.over) break;
+    const all=[...battle.fighters,...battle.foes].filter(f=>f.alive);
+    for(const f of all){
+      f.justAttacked=false;
+      f.timer-=0.1*(f.speed||1);
+      if(f.side==="ally") f.charge=Math.min(100,f.charge+2.6*(1+(f.cdCut||0)/100));
+      if(f.timer<=0){
+        f.timer=0.9+Math.random()*0.5;
+        const targets=(f.side==="ally"?battle.foes:battle.fighters).filter(t=>t.alive);
+        if(!targets.length) break;
+        const t=targets[Math.floor(Math.random()*targets.length)];
+        f.justAttacked=true; dealDamage(f,t,1);
+        if(f.side==="ally") f.charge=Math.min(100,f.charge+9);
+      }
+    }
+    if(me.autoAbility){
+      battle.fighters.forEach((f,i)=>{
+        const c=CHARACTERS[f.charId];
+        if(f.alive&&f.charge>=100&&["Epic","Legendary","Mythic","Ultra","Limited"].includes(c.rarity)) useAbility(i);
+      });
+    }
+    checkBattleEnd();
+  }
+  renderBattle();
+}
+function checkBattleEnd(){
+  if(!battle||battle.over) return;
+  if(!battle.foes.some(f=>f.alive)) endBattle(true);
+  else if(!battle.fighters.some(f=>f.alive)) endBattle(false);
+}
+async function endBattle(won){
+  battle.over=true; clearInterval(battle.timer);
+  const ctx=battle.ctx; const reward={coins:0,gems:0,tickets:0,items:{}};
+  let gearDrop=null, extra="";
+  if(won){
+    bumpStat("battlesWon",1);
+    if(ctx.type==="story"){
+      const n=ctx.stage, info=stageInfo(n);
+      reward.coins=800*n; reward.tickets=1+Math.floor(n/3); reward.gems=info.boss?120:25;
+      const firstClear=!(me.story.stars[n]>0);
+      const alive=battle.fighters.filter(f=>f.alive).length;
+      const stars=alive>=4?3:alive>=2?2:1;
+      me.story.stars[n]=Math.max(me.story.stars[n]||0,stars);
+      me.story.unlocked=Math.max(me.story.unlocked,Math.min(30,n+1));
+      me.bestStage=Math.max(me.bestStage,n);
+      bumpStat("stagesCleared",1);
+      if(firstClear){ reward.gems+=150; reward.tickets+=5; extra="First clear bonus! "; }
+      if(Math.random()<0.55){ gearDrop=makeGear(n); }
+      if(Math.random()<0.7) reward.items.evo_stone=1+Math.floor(Math.random()*3);
+      if(info.boss){ reward.items.element_core=1; if(Math.random()<0.4)reward.items.rare_core=1; }
+      extra+="★".repeat(stars)+" ";
+    } else if(ctx.type==="event"){
+      reward.coins=600*ctx.stage; reward.tickets=2;
+      const cur=ctx.eventId; const amt=20+ctx.stage*8;
+      me.eventCurrency[cur]=(me.eventCurrency[cur]||0)+amt;
+      extra="+"+amt+" "+ctx.currency+" ";
+      if(Math.random()<0.5) gearDrop=makeGear(ctx.stage+5);
+      if(Math.random()<0.6) reward.items.evo_stone=2;
+      if(Math.random()<0.25) reward.items.element_core=1;
+      bumpStat("stagesCleared",1);
+    } else if(ctx.type==="arena"){
+      reward.gems=180; reward.coins=12000; bumpStat("arenaWins",1);
+    } else if(ctx.type==="raid"){
+      reward.gems=300; reward.items.rare_core=1; reward.items.evo_stone=5;
+    }
+  }
+  if(ctx.type==="raid"){
+    bumpStat("raidFights",1);
+    const dmg=battle.damageDealt;
+    extra+="Damage dealt: "+fmt(dmg)+" ";
+    if(!won){ reward.gems=Math.min(250,Math.round(dmg/2000)); reward.items.evo_stone=2; }
+    try{
+      await db.runTransaction(async tx=>{
+        const ref=db.collection("meta").doc("raid"); const snap=await tx.get(ref);
+        if(!snap.exists){ tx.set(ref,{hp:1000000,maxHp:1000000,level:1,updatedAt:Date.now()}); return; }
+        const d=snap.data();
+        if(d.hp<=0){ const nm=(d.maxHp||1000000)*2;
+          tx.set(ref,{hp:nm,maxHp:nm,level:(d.level||1)+1,updatedAt:Date.now()}); return; }
+        tx.update(ref,{hp:Math.max(0,d.hp-dmg),updatedAt:Date.now()});
+      });
+    }catch(e){ console.warn("raid hp",e); }
+  }
+  grantReward(reward);
+  if(gearDrop){ me.gear.push(gearDrop); bumpStat("gearDrops",1); }
+  // hero xp
+  battle.fighters.forEach(f=>{ if(f.hero){ f.hero.xp=(f.hero.xp||0)+(won?30:10);
+    while(f.hero.xp>=f.hero.level*100){ f.hero.xp-=f.hero.level*100; f.hero.level++; } } });
+  farmSession.runs++; farmSession.coins+=reward.coins; farmSession.gems+=reward.gems;
+  farmSession.tickets+=reward.tickets; if(gearDrop)farmSession.gear++;
+  save(true); renderShell();
+  const canNext=ctx.type==="story"&&ctx.stage<30;
+  const autoAction=won?(me.autoNext&&canNext?"next":me.autoRetry?"retry":null)
+                     :(me.autoRetry?"retry":null);
+  let countdown=autoAction?3:0;
+  const showEnd=()=>{
+    openModal(`<h2 style="margin-top:0" class="center">${won?"🏆 VICTORY!":"💀 DEFEAT"}</h2>
+    <p class="center">${esc(extra)}</p>
+    <p class="center"><b>Rewards:</b> ${rewardText(reward)}${gearDrop?"<br>🎽 Gear drop: <b>"+esc(gearDrop.name)+"</b> ("+gearDrop.rarity+")":""}</p>
+    <p class="center small">Farm session: ${farmSession.runs} runs · 🪙${fmt(farmSession.coins)} 💎${fmt(farmSession.gems)} 🎟️${farmSession.tickets} 🎽${farmSession.gear}</p>
+    ${autoAction?`<p class="center gold">AUTO ${autoAction==="next"?"NEXT → STAGE "+(ctx.stage+1):"RETRY"} in ${countdown}…</p>
+      <div class="row"><button class="btn red" onclick="stopAuto()">STOP AUTO</button>
+      <button class="btn green" onclick="goAutoNow()">GO NOW ▶</button></div>`
+    :`<div class="row">
+      ${canNext?`<button class="btn green" onclick="closeModal();startBattle({type:'story',stage:${ctx.stage+1}})">Next Stage ▶</button>`:""}
+      <button class="btn cyan" onclick="closeModal();startBattle(battleCtxJson())">Retry</button>
+      <button class="btn dark" onclick="closeModal();fleeBattle()">Leave</button></div>`}`);
+  };
+  window._autoCtx=ctx; window._autoAction=autoAction;
+  showEnd();
+  if(autoAction){
+    window._autoTimer=setInterval(()=>{
+      countdown--;
+      if(countdown<=0){ clearInterval(window._autoTimer); goAutoNow(); }
+      else showEnd();
+    },1000);
+  }
+}
+function battleCtxJson(){ return window._autoCtx; }
+function stopAuto(){ clearInterval(window._autoTimer); window._autoAction=null;
+  closeModal(); fleeBattle(); }
+function goAutoNow(){
+  clearInterval(window._autoTimer); closeModal();
+  const ctx=window._autoCtx;
+  if(window._autoAction==="next") startBattle({type:"story",stage:ctx.stage+1});
+  else startBattle(ctx);
+}
+</script>
+<script>
+/* ---------- quests ---------- */
+function questProgress(q){
+  if(q.type==="daily"){
+    const today=new Date().toISOString().slice(0,10);
+    if(me.daily.date!==today) return 0;
+    return me.daily.counts[q.stat]||0;
+  }
+  return me.stats[q.stat]||0;
+}
+function questClaimKey(q){
+  return q.type==="daily"? q.id+"_"+new Date().toISOString().slice(0,10) : q.id;
+}
+function renderQuests(v){
+  v.innerHTML=`<div class="card"><h2>📜 Quests</h2>
+  ${QUESTS.map(q=>{ const p=Math.min(questProgress(q),q.need);
+    const claimed=me.questsClaimed.includes(questClaimKey(q));
+    const done=p>=q.need;
+    return `<div class="list-row"><div class="grow"><b>${esc(q.name)}</b>
+      <span class="pill">${q.type.toUpperCase()}</span>
+      <div class="small">Progress ${p}/${q.need} · Reward: ${rewardText(q.reward)}</div>
+      <div class="hpbar"><i style="width:${p/q.need*100}%"></i></div></div>
+      <button class="btn small ${done&&!claimed?"green":"dark"} noflex" ${done&&!claimed?"":"disabled"}
+        onclick="claimQuest('${q.id}')">${claimed?"Claimed ✅":done?"CLAIM":"Locked"}</button></div>`;}).join("")}
+  </div>`;
+}
+function claimQuest(id){
+  const q=QUESTS.find(q=>q.id===id); if(!q) return;
+  if(questProgress(q)<q.need||me.questsClaimed.includes(questClaimKey(q))) return;
+  me.questsClaimed.push(questClaimKey(q)); grantReward(q.reward);
+  save(true); render(); toast("📜 Quest reward: "+rewardText(q.reward));
+}
+
+/* ---------- events ---------- */
+function renderEvents(v){
+  const evs=allEvents();
+  const ev=evs.find(e=>e.id===eventSel)||evs[0];
+  v.innerHTML=`<div class="card"><h2>🎉 Events</h2>
+   <div class="tabs">${evs.map(e=>`<button class="${ev.id===e.id?"on":""}"
+     onclick="eventSel='${e.id}';render()">${esc(e.name)}</button>`).join("")}</div>
+   <div class="banner-art" style="background:linear-gradient(160deg,${ev.color}33,#1d1145)">
+     ${ev.featured&&CHARACTERS[ev.featured]?`<canvas class="pixel" data-char="${ev.featured}"></canvas>`:""}
+     <div class="bt">${esc(ev.name)}</div>
+     <p class="small" style="color:#fff">${esc(ev.desc)}</p>
+     <span class="pill">${esc(ev.currency)}: ${me.eventCurrency[ev.id]||0}</span>
+   </div>
+   <div class="row">
+     <button class="btn pink" onclick="${ev.banner==="custom"&&ev.featured?`me.customFeatured='${ev.featured}';save();`:""}bannerSel='${BANNERS[ev.banner]?ev.banner:"custom"}';goTab('summon')">✨ Event Banner</button>
+     <button class="btn cyan" onclick="openEventShop('${ev.id}')">🛒 Event Shop</button>
+   </div>
+   <h3>Event Dungeon</h3>
+   ${[1,2,3,4,5].map(s=>`<button class="stage-btn" onclick="startBattle({type:'event',stage:${s},eventId:'${ev.id}',eventName:'${esc(ev.name)}',currency:'${esc(ev.currency)}'})">
+     <span style="font-size:20px">${s===5?"👹":"🎉"}</span>
+     <span style="flex:1">${esc(ev.name)} Stage ${s}<br>
+     <span class="small">Earn ${esc(ev.currency)}, gear, evolution items</span></span></button>`).join("")}
+   <h3>Event Quests</h3>
+   <div class="list-row"><div class="grow"><b>Clear event stages</b>
+     <div class="small">Rewards scale with stage. Boss stage 5 drops cores.</div></div></div>
+   <div class="list-row"><div class="grow"><b>Summon on the event banner</b>
+     <div class="small">Featured hero rate-up. Joe Bart banner: serial numbers + shiny.</div></div></div>
+  </div>`;
+}
+function openEventShop(eventId){
+  const ev=allEvents().find(e=>e.id===eventId);
+  const items=[
+    {name:"🎟️ Summon Ticket x5",cost:100,apply:()=>me.tickets+=5},
+    {name:"💎 Gems x300",cost:150,apply:()=>me.gems+=300},
+    {name:"🧬 Evolution Stone x10",cost:120,apply:()=>me.inventory.evo_stone=(me.inventory.evo_stone||0)+10},
+    {name:"🔀 Trait Reroll x3",cost:180,apply:()=>me.rerolls+=3},
+    {name:"🎽 Random Epic+ Gear",cost:250,apply:()=>{let g=makeGear(15);g.rarity="Epic";me.gear.push(g);}},
+    {name:"🌟 Rare Core x1",cost:400,apply:()=>me.inventory.rare_core=(me.inventory.rare_core||0)+1}
+  ];
+  window._eventShopItems=items;
+  openModal(`<h2 style="margin-top:0">🛒 ${esc(ev.name)} Shop</h2>
+   <p class="small">You have <b class="gold">${me.eventCurrency[ev.id]||0} ${esc(ev.currency)}</b></p>
+   ${items.map((it,i)=>`<div class="list-row"><div class="grow"><b>${it.name}</b></div>
+     <button class="btn small green noflex" ${(me.eventCurrency[ev.id]||0)<it.cost?"disabled":""}
+       onclick="buyEventItem('${ev.id}',${i})">${it.cost} ${esc(ev.currency)}</button></div>`).join("")}
+   <button class="btn dark big mt" onclick="closeModal();render()">Close</button>`);
+}
+function buyEventItem(eventId,i){
+  const it=window._eventShopItems[i];
+  if((me.eventCurrency[eventId]||0)<it.cost) return toast("⚠️ Not enough event currency");
+  me.eventCurrency[eventId]-=it.cost; it.apply(); save(true); openEventShop(eventId); renderShell();
+  toast("🛒 Bought "+it.name);
+}
+
+/* ---------- multiplayer / arena / raid / leaderboard ---------- */
+let multiTab="arena";
+async function fetchUsers(limit){
+  const snap=await db.collection("users").orderBy("power","desc").limit(limit||50).get();
+  return snap.docs.map(d=>({uid:d.id,...d.data()}));
+}
+function renderMulti(v){
+  v.innerHTML=`<div class="card"><h2>⚔️ Multiplayer</h2>
+   <div class="tabs">
+     ${[["arena","Arena"],["raid","Raid"],["board","Leaderboard"],["trade","Trading"]].map(t=>
+       `<button class="${multiTab===t[0]?"on":""}" onclick="multiTab='${t[0]}';render()">${t[1]}</button>`).join("")}
+   </div><div id="multi-body"><p class="small">Loading…</p></div></div>`;
+  if(multiTab==="arena") renderArena();
+  else if(multiTab==="raid") renderRaid();
+  else if(multiTab==="board") renderBoard();
+  else renderTrade();
+}
+async function renderArena(){
+  const body=$("#multi-body"); if(!body) return;
+  try{ arenaRows=(await fetchUsers(50)).filter(u=>u.uid!==uid&&!u.banned&&(u.team||[]).length); }
+  catch(e){ arenaRows=[]; }
+  if(!$("#multi-body")) return;
+  body.innerHTML=`<p class="small">Async PvP: fight other players' saved teams (they don't need to be online). Win = 💎180 + 🪙12K.</p>
+   ${arenaRows.length?arenaRows.slice(0,15).map(u=>`
+    <div class="list-row"><div class="avatar">${avatarHTML(u)}</div>
+      <div class="grow"><b>${esc(u.username)}</b> ${u.role==="owner"?"👑":u.role==="admin"?"🛡️":""}
+      <div class="small">${esc(u.title||"")} · PWR ${fmt(u.power||0)} · Best stage ${u.bestStage||0}</div></div>
+      <button class="btn small pink noflex" onclick="fightArena('${u.uid}')">⚔️ Fight</button></div>`).join("")
+   :`<p class="small">No other players yet — share the game link! Practice vs a BOT team meanwhile:</p>
+     <button class="btn pink big" onclick="fightBot()">⚔️ Fight BOT team</button>`}`;
+}
+function fightArena(oppUid){
+  const u=arenaRows.find(x=>x.uid===oppUid); if(!u) return;
+  const heroes=(u.team||[]).map(id=>(u.heroes||[]).find(h=>h.id===id)).filter(Boolean);
+  if(!heroes.length) return toast("⚠️ That player has no team set");
+  startBattle({type:"arena",opponentName:u.username,opponentHeroes:heroes,opponentGear:u.gear||[]});
+}
+function fightBot(){
+  const heroes=[makeHero("akari"),makeHero("luna"),makeHero("kael")];
+  heroes.forEach(h=>h.level=12);
+  startBattle({type:"arena",opponentName:"BOT Squad",opponentHeroes:heroes,opponentGear:[]});
+}
+async function renderRaid(){
+  const body=$("#multi-body"); if(!body) return;
+  let raid={hp:1000000,maxHp:1000000,level:1};
+  try{ const s=await db.collection("meta").doc("raid").get();
+    if(s.exists) raid=s.data();
+    else await db.collection("meta").doc("raid").set({hp:1000000,maxHp:1000000,level:1,updatedAt:Date.now()});
+  }catch(e){}
+  if(!$("#multi-body")) return;
+  body.innerHTML=`<div class="center">
+    <canvas class="pixel" data-enemy="voiddragon" data-boss="1" style="width:150px;height:200px"></canvas>
+    <h2 style="margin:4px 0">🐉 VOID DRAGON · Lv ${raid.level||1}</h2>
+    <p class="small">Co-op raid: every player's damage chips the shared boss HP.
+    Your team fights solo, but all players damage the same shared boss. Rewards scale with damage.</p>
+    <div class="hpbar" style="height:18px"><i style="width:${Math.max(0,raid.hp/raid.maxHp*100)}%"></i></div>
+    <p><b>${fmt(raid.hp)} / ${fmt(raid.maxHp)} HP</b></p>
+    <button class="btn pink big" onclick="startBattle({type:'raid'})">⚔️ RAID!</button></div>`;
+  hydrateSprites(body);
+}
+async function renderBoard(){
+  const body=$("#multi-body"); if(!body) return;
+  try{ leaderRows=await fetchUsers(50); }catch(e){ leaderRows=[]; }
+  if(!$("#multi-body")) return;
+  body.innerHTML=leaderRows.map((u,i)=>`
+   <div class="list-row" style="${u.banner?bannerStyle(u)+";background-size:cover":""}">
+     <b style="font-size:18px;text-shadow:2px 2px 0 #000">#${i+1}</b>
+     <div class="avatar">${avatarHTML(u)}</div>
+     <div class="grow" style="text-shadow:1px 1px 0 #000"><b>${esc(u.username)}</b> ${u.role==="owner"?"👑":u.role==="admin"?"🛡️":""}
+     <div class="small" style="color:#fff">${esc(u.title||"")} · Best stage ${u.bestStage||0}</div></div>
+     <b class="gold">PWR ${fmt(u.power||0)}</b></div>`).join("")||'<p class="small">No players yet.</p>';
+}
+</script>
+<script>
+/* ---------- trading ---------- */
+let tradeDraft=null, tradeTarget=null;
+function emptySide(){ return {heroIds:[],gearIds:[],items:{},coins:0,gems:0,tickets:0}; }
+async function renderTrade(){
+  const body=$("#multi-body"); if(!body) return;
+  try{
+    const [a,b]=await Promise.all([
+      db.collection("trades").where("fromUid","==",uid).limit(30).get(),
+      db.collection("trades").where("toUid","==",uid).limit(30).get()]);
+    const map={}; a.docs.concat(b.docs).forEach(d=>map[d.id]={id:d.id,...d.data()});
+    tradeRows=Object.values(map).sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));
+  }catch(e){ tradeRows=[]; }
+  if(!$("#multi-body")) return;
+  const active=tradeRows.filter(t=>["pending","accepted-confirm"].includes(t.status));
+  const history=tradeRows.filter(t=>["completed","declined","cancelled","countered"].includes(t.status));
+  body.innerHTML=`
+   <div class="field"><label>TRADE WITH (USERNAME)</label>
+     <div class="row"><input id="trade-search" placeholder="Search username" style="flex:2">
+     <button class="btn cyan noflex" onclick="searchTradeTarget()">Search</button></div></div>
+   <div id="trade-builder"></div>
+   <h3>📥 Trade inbox (${active.length})</h3>
+   ${active.map(t=>tradeRowHTML(t)).join("")||'<p class="small">No active trades.</p>'}
+   <h3>🧾 Trade history</h3>
+   ${history.slice(0,10).map(t=>`<div class="list-row"><div class="grow">
+     <b>${esc(t.fromUsername)} ⇄ ${esc(t.toUsername)}</b>
+     <div class="small">${esc(t.status)} · ${new Date(t.createdAt||0).toLocaleDateString()}</div></div></div>`).join("")
+     ||'<p class="small">No completed trades yet.</p>'}`;
+}
+function sideText(side, ownerHeroes, ownerGear){
+  const parts=[];
+  (side.heroIds||[]).forEach(id=>{ const h=(ownerHeroes||[]).find(h=>h.id===id);
+    parts.push(h?CHARACTERS[h.charId].name+(h.serial?" #"+h.serial:"")+(h.shiny?" ✦SHINY":"")+" Lv"+h.level:"Hero"); });
+  (side.gearIds||[]).forEach(id=>{ const g=(ownerGear||[]).find(g=>g.id===id); parts.push(g?g.name:"Gear"); });
+  if(side.coins)parts.push("🪙"+fmt(side.coins)); if(side.gems)parts.push("💎"+fmt(side.gems));
+  if(side.tickets)parts.push("🎟️"+side.tickets);
+  for(const k in side.items||{}) if(side.items[k]) parts.push((ITEMS[k]||k)+" x"+side.items[k]);
+  return parts.join(", ")||"nothing";
+}
+function tradeRowHTML(t){
+  const mine=t.fromUid===uid;
+  return `<div class="list-row"><div class="grow">
+    <b>${esc(t.fromUsername)} ⇄ ${esc(t.toUsername)}</b> <span class="pill">${esc(t.status)}</span>
+    <div class="small">${esc(t.fromUsername)} gives: ${esc(sideText(t.offerFrom,t.fromHeroes,t.fromGear))}</div>
+    <div class="small">${esc(t.toUsername)} gives: ${esc(sideText(t.offerTo,t.toHeroes,t.toGear))}</div>
+    <div class="small">Confirmed: ${esc(t.fromUsername)} ${t.confirmFrom?"✅":"⏳"} · ${esc(t.toUsername)} ${t.confirmTo?"✅":"⏳"}</div>
+    </div><div>
+    ${t.status==="pending"&&!mine?`<button class="btn small green" onclick="acceptTrade('${t.id}')">Accept</button>
+      <button class="btn small dark" onclick="counterTrade('${t.id}')">Counter</button>
+      <button class="btn small red" onclick="declineTrade('${t.id}')">Decline</button>`:""}
+    ${t.status==="pending"&&mine?`<button class="btn small red" onclick="declineTrade('${t.id}')">Cancel</button>`:""}
+    ${t.status==="accepted-confirm"?`<button class="btn small green" onclick="confirmTrade('${t.id}')">✅ Final confirm</button>
+      <button class="btn small red" onclick="declineTrade('${t.id}')">Cancel</button>`:""}
+    </div></div>`;
+}
+async function searchTradeTarget(){
+  const name=$("#trade-search").value.trim(); if(!name) return;
+  try{
+    const nd=await db.collection("usernames").doc(name.toLowerCase()).get();
+    if(!nd.exists) return toast("⚠️ No player named "+name);
+    const targetUid=nd.data().uid;
+    if(targetUid===uid) return toast("⚠️ You can't trade with yourself (use an alt!)");
+    const ud=await db.collection("users").doc(targetUid).get();
+    tradeTarget={uid:targetUid,...ud.data()};
+    tradeDraft={offerFrom:emptySide(),offerTo:emptySide()};
+    renderTradeBuilder();
+  }catch(e){ toast("⚠️ "+e.message); }
+}
+function renderTradeBuilder(){
+  const el=$("#trade-builder"); if(!el||!tradeTarget) return;
+  const sideBuilder=(label,user,sideKey)=>{
+    const side=tradeDraft[sideKey];
+    return `<h3>${label}</h3>
+    ${(user.heroes||[]).map(h=>`<label class="checkline">
+      <input type="checkbox" ${side.heroIds.includes(h.id)?"checked":""}
+        onchange="toggleTradeItem('${sideKey}','heroIds','${h.id}',this.checked)">
+      <span>${esc(CHARACTERS[h.charId].name)} (${CHARACTERS[h.charId].rarity}) Lv${h.level}${h.serial?" #"+h.serial:""}${h.shiny?" ✦SHINY":""}</span></label>`).join("")}
+    ${(user.gear||[]).map(g=>`<label class="checkline">
+      <input type="checkbox" ${side.gearIds.includes(g.id)?"checked":""}
+        onchange="toggleTradeItem('${sideKey}','gearIds','${g.id}',this.checked)">
+      <span>🎽 ${esc(g.name)} (${g.rarity})</span></label>`).join("")}
+    <div class="row">
+      <div class="field"><label>🪙 COINS</label><input type="number" min="0" value="${side.coins}"
+        onchange="tradeDraft.${sideKey}.coins=Math.max(0,Number(this.value)||0)"></div>
+      <div class="field"><label>💎 GEMS</label><input type="number" min="0" value="${side.gems}"
+        onchange="tradeDraft.${sideKey}.gems=Math.max(0,Number(this.value)||0)"></div>
+      <div class="field"><label>🎟️ TICKETS</label><input type="number" min="0" value="${side.tickets}"
+        onchange="tradeDraft.${sideKey}.tickets=Math.max(0,Number(this.value)||0)"></div>
+    </div>
+    <div class="field"><label>EVOLUTION ITEMS (e.g. evo_stone:5, rare_core:1)</label>
+      <input placeholder="evo_stone:5" onchange="parseTradeItems('${sideKey}',this.value)"></div>`;
+  };
+  el.innerHTML=`<div class="card" style="background:#1d1145">
+    <h2>🔄 Trade with ${esc(tradeTarget.username)}</h2>
+    ${sideBuilder("You give:",me,"offerFrom")}
+    ${sideBuilder("You want from "+esc(tradeTarget.username)+":",tradeTarget,"offerTo")}
+    <button class="btn pink big" onclick="sendTrade()">📨 SEND TRADE OFFER</button></div>`;
+}
+function toggleTradeItem(sideKey,list,id,on){
+  const arr=tradeDraft[sideKey][list];
+  tradeDraft[sideKey][list]=on?[...new Set([...arr,id])]:arr.filter(x=>x!==id);
+}
+function parseTradeItems(sideKey,text){
+  const items={};
+  text.split(",").forEach(part=>{ const [k,v]=part.split(":").map(s=>(s||"").trim());
+    if(k&&ITEMS[k]) items[k]=Math.max(0,Number(v)||0); });
+  tradeDraft[sideKey].items=items;
+}
+async function sendTrade(){
+  const chkA=validateTradeSide(me,tradeDraft.offerFrom);
+  if(!chkA.ok) return toast("⚠️ Your side: "+chkA.reason);
+  const chkB=validateTradeSide(tradeTarget,tradeDraft.offerTo);
+  if(!chkB.ok) return toast("⚠️ Their side: "+chkB.reason);
+  const doc={fromUid:uid,fromUsername:me.username,toUid:tradeTarget.uid,toUsername:tradeTarget.username,
+    offerFrom:tradeDraft.offerFrom,offerTo:tradeDraft.offerTo,
+    fromHeroes:me.heroes,fromGear:me.gear,toHeroes:tradeTarget.heroes,toGear:tradeTarget.gear,
+    status:"pending",confirmFrom:false,confirmTo:false,createdAt:Date.now(),updatedAt:Date.now()};
+  await db.collection("trades").add(doc);
+  toast("📨 Trade offer sent to "+tradeTarget.username);
+  tradeDraft=null; tradeTarget=null; renderTrade();
+}
+async function acceptTrade(id){
+  await db.collection("trades").doc(id).update({status:"accepted-confirm",confirmTo:true,updatedAt:Date.now()});
+  me.pendingTradeId=id; await save(true);
+  toast("✅ Accepted — both sides must final-confirm"); renderTrade();
+}
+async function declineTrade(id){
+  const t=tradeRows.find(t=>t.id===id);
+  await db.collection("trades").doc(id).update({
+    status:t&&t.fromUid===uid?"cancelled":"declined",updatedAt:Date.now()});
+  if(me.pendingTradeId===id){ me.pendingTradeId=""; save(true); }
+  renderTrade();
+}
+async function counterTrade(id){
+  const t=tradeRows.find(t=>t.id===id); if(!t) return;
+  const ud=await db.collection("users").doc(t.fromUid).get();
+  tradeTarget={uid:t.fromUid,...ud.data()};
+  tradeDraft={offerFrom:JSON.parse(JSON.stringify(t.offerTo)),offerTo:JSON.parse(JSON.stringify(t.offerFrom))};
+  await db.collection("trades").doc(id).update({status:"countered",updatedAt:Date.now()});
+  renderTradeBuilder(); window.scrollTo(0,0);
+  toast("Edit the offer and send your counter");
+}
+async function confirmTrade(id){
+  const ref=db.collection("trades").doc(id);
+  const snap=await ref.get(); if(!snap.exists) return;
+  const t=snap.data();
+  const myField=t.fromUid===uid?"confirmFrom":"confirmTo";
+  me.pendingTradeId=id; await save(true);
+  await ref.update({[myField]:true,updatedAt:Date.now()});
+  const fresh=(await ref.get()).data();
+  if(!(fresh.confirmFrom&&fresh.confirmTo)){
+    toast("✅ Confirmed — waiting for the other player"); renderTrade(); return;
+  }
+  // both confirmed: atomic swap transaction
+  try{
+    await db.runTransaction(async tx=>{
+      const tSnap=await tx.get(ref); const tr=tSnap.data();
+      if(tr.status!=="accepted-confirm"||!tr.confirmFrom||!tr.confirmTo)
+        throw new Error("Trade not ready");
+      const aRef=db.collection("users").doc(tr.fromUid);
+      const bRef=db.collection("users").doc(tr.toUid);
+      const aSnap=await tx.get(aRef), bSnap=await tx.get(bRef);
+      const a=aSnap.data(), b=bSnap.data();
+      const vA=validateTradeSide(a,tr.offerFrom), vB=validateTradeSide(b,tr.offerTo);
+      if(!vA.ok) throw new Error(tr.fromUsername+": "+vA.reason);
+      if(!vB.ok) throw new Error(tr.toUsername+": "+vB.reason);
+      const fields=u=>({heroes:u.heroes,gear:u.gear,coins:u.coins,gems:u.gems,tickets:u.tickets,
+        inventory:u.inventory,team:u.team,pendingTradeId:""});
+      const res=applyTradeSwap(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)),
+        tr.offerFrom,tr.offerTo);
+      tx.update(aRef,fields(res.a)); tx.update(bRef,fields(res.b));
+      tx.update(ref,{status:"completed",updatedAt:Date.now()});
+    });
+    bumpStat("trades",1);
+    const mySnap=await db.collection("users").doc(uid).get();
+    me=Object.assign(me,mySnap.data()); me.pendingTradeId=""; save(true);
+    toast("🎉 Trade completed!");
+  }catch(e){ toast("⚠️ Trade failed: "+e.message); }
+  renderTrade(); renderShell();
+}
+
+/* ---------- profile / uploads / admin ---------- */
+function renderProfile(v){
+  const saved=savedAccounts();
+  v.innerHTML=`
+  <div class="profile-banner" style="${bannerStyle(me)}">
+    <div class="pfp-big">${avatarHTML(me)}</div>
+    <div style="position:absolute;right:12px;bottom:10px;text-align:right;text-shadow:2px 2px 0 #000">
+      <div style="font-weight:900;font-size:20px">${esc(me.username)} ${me.role==="owner"?"👑":me.role==="admin"?"🛡️":""}</div>
+      <div class="small" style="color:#fff">${esc(me.title||"")} · PWR ${fmt(teamPower(me))} · Best stage ${me.bestStage||0}</div></div>
+  </div>
+  <div class="card"><h2>🖼️ Profile picture & banner</h2>
+    <div class="row">
+      <button class="btn cyan" onclick="pickImage('pfp')">📷 Change PFP</button>
+      <button class="btn pink" onclick="pickImage('banner')">🖼️ Change Banner</button>
+    </div>
+    <p class="small">Upload any image or GIF from your gallery. GIFs stay animated. Big photos auto-shrink.</p>
+    <h3>Preset banners</h3>
+    <div class="row">${[0,1,2,3,4].map(i=>
+      `<button class="btn small dark" onclick="setPresetBanner(${i})">Banner ${i+1}</button>`).join("")}</div>
+    <div class="row mt">
+      <button class="btn small dark" onclick="clearImage('pfp')">Remove PFP</button>
+      <button class="btn small dark" onclick="clearImage('banner')">Remove Banner</button>
+    </div>
+  </div>
+  <div class="card"><h2>🔄 Switch account</h2>
+    ${saved.map(a=>`<div class="list-row"><div class="avatar">${avatarHTML(a)}</div>
+      <div class="grow"><b>${esc(a.username)}</b>
+      <div class="small">${a.uid===uid?"Currently playing":"Alt account"}</div></div>
+      ${a.uid===uid?'<span class="pill">ACTIVE</span>':
+        `<button class="btn small cyan noflex" onclick="switchTo('${esc(a.username)}')">Switch</button>`}
+    </div>`).join("")}
+    <button class="btn dark big mt" onclick="doLogout()">🚪 Log out</button>
+  </div>
+  ${(me.role==="owner"||me.role==="admin")?`<div class="card">
+    <h2>${me.role==="owner"?"👑 Owner Panel":"🛡️ Admin Panel"}</h2>
+    <div id="admin-body"><button class="btn pink big" onclick="openAdmin()">Open ${me.role==="owner"?"Owner":"Admin"} Panel</button></div>
+  </div>`:""}`;
+}
+function setPresetBanner(i){ me.banner="preset:"+i; save(true); render(); toast("🖼️ Banner updated"); }
+function clearImage(kind){ me[kind]=kind==="banner"?"preset:0":""; save(true); render();
+  rememberAccount(me.username,uid,me.pfp); }
+let pickKind="pfp";
+function pickImage(kind){ pickKind=kind; const input=$("#file-picker");
+  input.value=""; input.click(); }
+$("#file-picker").addEventListener("change",async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try{
+    const dataUrl=await processUpload(file,pickKind);
+    me[pickKind]=dataUrl; save(true); rememberAccount(me.username,uid,me.pfp);
+    render(); toast(pickKind==="pfp"?"📷 Profile picture updated!":"🖼️ Banner updated!");
+  }catch(err){ toast("⚠️ "+err.message); }
+});
+function processUpload(file,kind){
+  return new Promise((resolve,reject)=>{
+    if(!file.type.startsWith("image/")) return reject(new Error("Pick an image or GIF"));
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const raw=reader.result;
+      if(file.type==="image/gif"){
+        if(raw.length>650000) return reject(new Error("GIF too big (max ~450KB) — pick a smaller GIF"));
+        return resolve(raw); // stays animated
+      }
+      const img=new Image();
+      img.onload=()=>{
+        const maxW=kind==="banner"?900:320, maxH=kind==="banner"?340:320;
+        const scale=Math.min(1,maxW/img.width,maxH/img.height);
+        const cv=document.createElement("canvas");
+        cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        let out=cv.toDataURL("image/jpeg",0.78);
+        if(out.length>650000) out=cv.toDataURL("image/jpeg",0.55);
+        resolve(out);
+      };
+      img.onerror=()=>reject(new Error("Could not read that image"));
+      img.src=raw;
+    };
+    reader.onerror=()=>reject(new Error("Could not read that file"));
+    reader.readAsDataURL(file);
+  });
+}
+let adminUsers=[], adminTarget=null;
+async function openAdmin(){
+  const body=$("#admin-body"); if(!body) return;
+  body.innerHTML='<p class="small">Loading players…</p>';
+  try{ adminUsers=await fetchUsers(100); }catch(e){ adminUsers=[]; }
+  const isOwner=me.role==="owner";
+  body.innerHTML=`
+   <div class="field"><label>PLAYER</label>
+     <select id="admin-target" onchange="adminTarget=this.value">
+     ${adminUsers.map(u=>`<option value="${u.uid}" ${adminTarget===u.uid?"selected":""}>
+       ${esc(u.username)} (${u.role}${u.banned?", BANNED":""})</option>`).join("")}
+     </select></div>
+   ${isOwner?`<h3>Give currency</h3>
+   <div class="row">
+     <button class="btn small" onclick="adminGive('coins',100000)">🪙 +100K</button>
+     <button class="btn small cyan" onclick="adminGive('gems',5000)">💎 +5K</button>
+     <button class="btn small pink" onclick="adminGive('tickets',100)">🎟️ +100</button>
+     <button class="btn small dark" onclick="adminGive('rerolls',20)">🔀 +20</button>
+   </div>`:""}
+   ${isOwner?`<h3>Give hero / items / speed</h3>
+   <div class="field"><label>HERO</label><select id="admin-hero">
+     ${CHAR_LIST.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.rarity})</option>`).join("")}</select></div>
+   <div class="row">
+     <button class="btn small green" onclick="adminGiveHero()">Give Hero</button>
+     <button class="btn small dark" onclick="adminGiveItems()">+ Evo Items</button>
+     <button class="btn small cyan" onclick="adminGrantSpeed()">Grant 10x Speed</button>
+     <button class="btn small dark" onclick="adminLevelTeam()">Team Lv +10</button>
+   </div>
+   <h3>Roles & titles</h3>
+   <div class="row">
+     <button class="btn small green" onclick="adminSetRole('admin')">Make Admin</button>
+     <button class="btn small dark" onclick="adminSetRole('player')">Remove Admin</button>
+   </div>
+   <div class="field mt"><label>CUSTOM TITLE</label>
+     <div class="row"><input id="admin-title" placeholder="e.g. 🤖 AI Manager" style="flex:2">
+     <button class="btn small cyan noflex" onclick="adminSetTitle()">Set Title</button></div></div>
+   <h3>Create event / custom banner</h3>
+   <div class="field"><label>EVENT NAME</label><input id="admin-ev-name" placeholder="e.g. EMEM6 EVENT"></div>
+   <div class="field"><label>FEATURED HERO</label><select id="admin-ev-hero">
+     ${CHAR_LIST.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.rarity})</option>`).join("")}</select></div>
+   <button class="btn pink big" onclick="adminCreateEvent()">🎉 Create Event</button>
+   <h3>Joe Bart cutscene</h3>
+   <p class="small">Replace the summon cutscene with a video URL or a small uploaded video/GIF.</p>
+   <div class="field"><label>CUTSCENE URL</label>
+     <div class="row"><input id="admin-cutscene-url" placeholder="https://…" style="flex:2">
+     <button class="btn small cyan noflex" onclick="adminSetCutscene()">Save</button></div></div>
+   <button class="btn dark big" onclick="pickCutscene()">📁 Upload cutscene file</button>`:""}
+   <h3>Moderation</h3>
+   <div class="row">
+     <button class="btn small red" onclick="adminBan(true)">🚫 Ban</button>
+     <button class="btn small green" onclick="adminBan(false)">✅ Unban</button>
+   </div>
+   <p class="small">Hard rule: admins can never ban the Owner or another admin. The Owner can never be banned.</p>`;
+  adminTarget=adminTarget||(adminUsers[0]&&adminUsers[0].uid);
+}
+function adminTargetUser(){ return adminUsers.find(u=>u.uid===(adminTarget||$("#admin-target").value)); }
+async function adminUpdate(fields){
+  const t=adminTargetUser(); if(!t) return;
+  await db.collection("users").doc(t.uid).update(fields);
+  if(t.uid===uid){ Object.assign(me,fields); }
+  toast("✅ Done for "+t.username); openAdmin(); renderShell();
+}
+async function adminGive(field,amt){
+  const t=adminTargetUser(); if(!t) return;
+  await adminUpdate({[field]:(t[field]||0)+amt});
+}
+async function adminGiveHero(){
+  const t=adminTargetUser(); const charId=$("#admin-hero").value;
+  const hero=makeHero(charId);
+  if(CHARACTERS[charId].rarity==="Limited"){
+    hero.shiny=rollShiny(Math.random);
+    try{ hero.serial=await claimSerial(charId); }catch(e){}
+  }
+  await adminUpdate({heroes:[...(t.heroes||[]),hero]});
+  toast("🎁 Gave "+CHARACTERS[charId].name+(hero.serial?" #"+hero.serial:"")+" to "+t.username);
+}
+async function adminGiveItems(){
+  const t=adminTargetUser(); const inv={...(t.inventory||{})};
+  inv.evo_stone=(inv.evo_stone||0)+50; inv.element_core=(inv.element_core||0)+20;
+  inv.rare_core=(inv.rare_core||0)+5;
+  await adminUpdate({inventory:inv});
+}
+async function adminGrantSpeed(){ await adminUpdate({speedUnlock:10}); }
+async function adminLevelTeam(){
+  const t=adminTargetUser();
+  const heroes=(t.heroes||[]).map(h=>(t.team||[]).includes(h.id)?{...h,level:h.level+10}:h);
+  await adminUpdate({heroes});
+}
+async function adminSetRole(role){
+  const t=adminTargetUser();
+  if(t.role==="owner") return toast("⚠️ The Owner's role can never change");
+  await adminUpdate({role});
+}
+async function adminSetTitle(){ await adminUpdate({title:$("#admin-title").value.trim()}); }
+async function adminBan(ban){
+  const t=adminTargetUser(); if(!t) return;
+  if(ban&&t.role==="owner") return toast("⚠️ The Owner can NEVER be banned");
+  if(ban&&me.role==="admin"&&t.role!=="player")
+    return toast("⚠️ Admins can only ban regular players");
+  if(ban&&t.uid===uid) return toast("⚠️ You can't ban yourself");
+  await adminUpdate({banned:ban});
+}
+async function adminCreateEvent(){
+  const name=$("#admin-ev-name").value.trim(); if(!name) return toast("⚠️ Name the event");
+  const ev={id:"ev_"+uid8(),name,featured:$("#admin-ev-hero").value,banner:"custom",
+    currency:name.split(" ")[0]+" Coins",color:"#ffd23f",desc:"Custom event created by staff."};
+  const ref=db.collection("meta").doc("events");
+  await db.runTransaction(async tx=>{
+    const snap=await tx.get(ref);
+    const list=snap.exists?(snap.data().list||[]):[];
+    tx.set(ref,{list:[...list,ev]});
+  });
+  await loadMeta(); toast("🎉 Event created: "+name); openAdmin();
+}
+async function adminSetCutscene(){
+  const url=$("#admin-cutscene-url").value.trim(); if(!url) return;
+  await db.collection("meta").doc("settings").set({cutsceneUrl:url},{merge:true});
+  cutsceneUrl=url; toast("🎬 Cutscene updated");
+}
+function pickCutscene(){ const i=$("#video-picker"); i.value=""; i.click(); }
+$("#video-picker").addEventListener("change",e=>{
+  const file=e.target.files[0]; if(!file) return;
+  if(file.size>700000) return toast("⚠️ File too big to store — host it and paste the URL, or replace assets/joe-bart-cutscene.mp4 in the repo");
+  const reader=new FileReader();
+  reader.onload=async()=>{ await db.collection("meta").doc("settings")
+    .set({cutsceneUrl:reader.result},{merge:true}); cutsceneUrl=reader.result;
+    toast("🎬 Cutscene uploaded"); };
+  reader.readAsDataURL(file);
+});
+
+/* ---------- init ---------- */
+async function init(){
+  if(!CONFIG_READY){ render(); return; }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth=firebase.auth(); db=firebase.firestore();
+  }catch(e){
+    $("#view").innerHTML=`<div class="card"><h2>⚠️ Firebase failed to load</h2>
+      <p class="small">${esc(e.message)} — check the CONFIG in index.html and your connection.</p></div>`;
+    return;
+  }
+  auth.onAuthStateChanged(async user=>{
+    if(user&&await loadSession(user)){ await loadMeta(); }
+    else if(!user){ me=null; uid=null; }
+    render();
+  });
+}
+init();
+</script>
+</body>
+</html>
