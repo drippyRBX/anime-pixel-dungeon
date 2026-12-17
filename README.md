@@ -15,7 +15,20 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — 🎄 Christmas + 🍥 Naruto (Dec 2026)
+## Latest update — 🪐 Joe Bart is leaving (Dec 2026)
+
+- **⏳ JOE BART LEAVES IN 2 DAYS**: the JUPITER 2011 banner + event
+  END **December 19, 2026 at 6:25 PM (ET)** and close automatically
+  by date check — a live countdown shows on the banner and in Events
+  ("⏳ ENDS IN Xd Xh Xm — Joe Bart leaves Dec 19!"). After that he can
+  never be summoned again and his event stages/shop close (shown as
+  ENDED). Players KEEP every owned Joe Bart — serials, ✨SHINY
+  copies, banked shards and traits stay forever, and STAR UP / EVOLVE
+  with banked shards keeps working. Wiki/banner rates reflect the
+  ended status automatically. Update log bumped to v4 so everyone
+  sees the warning on login.
+
+## Previous update — 🎄 Christmas + 🍥 Naruto (Dec 2026)
 
 - **📜 Update log** popup on login shows what's new each update
   (once per account; reopen in Account → What's New).
