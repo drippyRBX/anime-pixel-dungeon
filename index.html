@@ -391,7 +391,7 @@ const EVENTS = [
  {id:"emem5",name:"EMEM5 EVENT",banner:"emem5",featured:"ryuken",currency:"EMEM5 Coins",color:"#ff4d8d",desc:"Limited-time chaos! Clear event stages, earn EMEM5 Coins, summon on the event banner."},
  {id:"dragon",name:"Dragon Festival",banner:"dragon",featured:"ryujin",currency:"Dragon Scales",color:"#ff7043",desc:"Dragons everywhere. Farm scales for gear, cores and tickets."},
  {id:"starfall",name:"Starfall Gala",banner:"starfall",featured:"astral",currency:"Star Shards",color:"#7c4dff",desc:"Stars are falling. Trade Star Shards in the event shop."},
- {id:"jupiter",name:"JUPITER 2011",banner:"jupiter",featured:"joe_bart",currency:"Jupiter Tokens",color:"#ffffff",desc:"JOE BART has arrived. Limited banner. Every copy gets a serial number. Shiny chance 1/100."}
+ {id:"jupiter",name:"JUPITER 2011",banner:"jupiter",featured:"joe_bart",currency:"Jupiter Tokens",color:"#ffffff",desc:"JOE BART has arrived. Limited banner. Every copy gets a serial number. Shiny chance 1/100. Duplicate pulls also give +1 Joe Bart shard (5 shards to evolve)."}
 ];
 const BANNERS = {
  standard:{name:"Standard Banner",kind:"standard",featured:null,color:"#37e6ff"},
@@ -510,9 +510,12 @@ const ITEM_USE = {
 function itemSources(key){
   const lines=[];
   if(key.startsWith("shard_")){
-    const c=CHARACTERS[key.slice(6)];
-    return ["Summon a duplicate "+(c?c.name:key.slice(6))+" after they reach 5★ — extra copies become shards.",
-            "Used to evolve Ultra (10 shards) and Limited (5 shards) heroes."];
+    const c=CHARACTERS[key.slice(6)], nm=c?c.name:key.slice(6);
+    if(c&&c.rarity==="Limited")
+      return ["🧩 Every duplicate "+nm+" summon after your first copy gives +1 shard — you keep the new serial copy too!",
+              "First-ever copy gives no shard. Collect 5 shards to evolve "+nm+"."];
+    return ["🧩 Summon a duplicate "+nm+" after they reach 5★ — extra copies become shards.",
+            "Used to evolve Ultra heroes (10 shards). Limited heroes give +1 shard on every duplicate summon after the first copy (5 to evolve)."];
   }
   // story stages, grouped
   const bySig={};
@@ -1110,7 +1113,16 @@ async function doSummon(count){
       if(existing.stars<5){ existing.stars++; hero._dupe="★ up!"; }
       else { me.inventory["shard_"+char.id]=(me.inventory["shard_"+char.id]||0)+1; hero._dupe="+1 shard"; }
       results.push(hero);
-    } else { me.heroes.push(hero); results.push(hero); }
+    } else {
+      // Limited: keep the new serial copy AND gain +1 shard if you already own
+      // a copy of this character (first-ever copy gives no shard) — this is
+      // how Limited shards are earned for evolution.
+      if(char.rarity==="Limited"&&me.heroes.some(h=>h.charId===char.id)){
+        me.inventory["shard_"+char.id]=(me.inventory["shard_"+char.id]||0)+1;
+        hero._dupe="+1 shard";
+      }
+      me.heroes.push(hero); results.push(hero);
+    }
     bumpStat("summons",1);
   }
   me.pity[bannerSel]=pity;
