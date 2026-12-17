@@ -57,3 +57,30 @@ actions. `bun build.mjs` in that folder regenerates this site.
 - Gameplay runs in the browser (no game server), so progress is
   client-trusted like the previous public build. Joe Bart serials
   are enforced by the rules (+1 only, never reused).
+
+## One Piece update (Dec 17, 2026)
+
+- **Luffy** summons as a **Common** (standard banner featured) and
+  evolves Base → Gear 2 → Boundman → Snakeman → **Gear 5**. At Gear 5
+  his rarity becomes **MC (Main Character)** — new top rarity above
+  Limited, strongest unit in the game (above maxed Joe Bart). Forms
+  can be switched anytime in his unit detail; each form has different
+  stats, type, passive, ability and sprite. Duplicate Luffys bank
+  +20 shards (never auto-eaten) for form evolutions / manual star-up.
+- **MC trait pool (permanent MC rule):** MC units reroll only MC
+  traits (Rubberized, Straw Hat Will, Conqueror's Will, Joy Boy,
+  Sun God, Drums of Liberation); normal traits never land on MC
+  units and MC traits never land on non-MC units. Auto-reroll tiers
+  follow the unit's pool.
+- **MC Families (permanent MC rule):** MC units assign up to 4 family
+  bond members (Luffy = Straw Hats: Zoro, Sanji, Nami, Chopper,
+  Robin, Brook, Franky, Jinbe) for boosts bigger than gear, stacking
+  with gear/trait/form, plus 2/4-member synergy. Bonds drop from
+  GRAND LINE VOYAGE Stage 4/5, its event shop (400 Berries), One
+  Piece Mythic duplicate summons, or 300 gems in Luffy's detail.
+- **Zoro, Sanji, Nami, Chopper, Law, Ace** added as Mythics.
+  New **GRAND LINE VOYAGE** event (featured Zoro, Berries).
+- No Firestore rules change; existing accounts/serials/trades keep
+  working. Form/family/trait progress round-trips through the
+  legacy mirror (`apd.evoStage/form/family`, `inventory.family_*`).
+
