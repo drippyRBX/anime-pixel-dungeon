@@ -15,7 +15,23 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — 🌀👿 THE BIGGEST UPDATE EVER: MC vs MV! (Dec 2026)
+## Latest update — ⬆️ MAX LEVEL 1000 + 💎 GEM SHOP (Dec 2026)
+
+- **Max unit level is now 1000** for every unit; stats keep scaling
+  the whole way.
+- **🚀 MAX LEVEL button** in unit detail: one tap levels a unit
+  straight to Lv1000 if you have enough coins (total cost on the
+  button). Not enough? It levels as far as your coins reach and
+  shows the full price. Level cost is 500 × current level, so
+  Lv1 → Lv1000 = 249,750,000 coins total.
+- **💎 GEM SHOP** (Shop tab): spend gems on exact-stat gear
+  (Rare 250💎 → Mythic 8,000💎), plus the rarest gears in the game:
+  **🤫 Secret gear (50,000💎)** and **👑 MC gear (150,000💎)** with
+  Secret/MC set bonuses — shop only, never dropped.
+- **⬆️ Gear upgrading**: upgrade any piece to **+10** (gems + coins,
+  guaranteed, +10% stats per level) in the Shop tab.
+
+## Previous update — 🌀👿 THE BIGGEST UPDATE EVER: MC vs MV! (Dec 2026)
 
 - **🌀 SIMON THE DIGGER — NEW MC!** Obtained in the **SPIRAL GALAXY
   VOYAGE** event (never summonable): pilot planet to planet, beat
