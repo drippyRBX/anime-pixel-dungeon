@@ -15,7 +15,26 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — ⬆️ MAX LEVEL 1000 + 💎 GEM SHOP (Dec 2026)
+## Latest update — 🧹 MC/MV CLEANUP: LUFFY STAYS! (Dec 2026)
+
+- There was too much stuff, so for **regular players** all MC units
+  except **Luffy** and all MV units are removed: Naruto, Simon,
+  Goblin Slayer, Lloyd, Lord Garmadon, The Anti-Spiral and Goblin
+  Lord, plus their event maps/campaigns, are now **Admin/Owner
+  exclusive**.
+- The **One Piece update stays fully** for everyone: Luffy (Common →
+  Gear 5 MC), Straw Hat Mythics, Grand Line Voyage, MC traits,
+  family and familiar.
+- **Admins and the Owner keep everything**, exactly as before.
+- Nothing is deleted: a regular player's MC/MV units, shards and
+  progress are preserved underneath and come back if they're
+  promoted to Admin. Teams containing removed units heal on login.
+- MC/MV **gear** in the Gem Shop stays purchasable for everyone
+  (gear isn't units). Christmas/Krampus (Dec 19), the Joe Bart
+  banner end (Dec 19, 6:25 PM ET), max level 1000 and the Gem Shop
+  are unchanged.
+
+## Previous update — ⬆️ MAX LEVEL 1000 + 💎 GEM SHOP (Dec 2026)
 
 - **Max unit level is now 1000** for every unit; stats keep scaling
   the whole way.
