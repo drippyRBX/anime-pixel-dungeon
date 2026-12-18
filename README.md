@@ -15,7 +15,25 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — 🧹 MC/MV CLEANUP: LUFFY STAYS! (Dec 2026)
+## Latest update — ✨ UI REVAMP + BATTLE ANIMATIONS (Dec 2026)
+
+- Same pixel style/feel, cleaner and a little more modern: floating
+  pill bottom nav (10 tabs, active-tab highlight, safe-area padding),
+  event cards with LIVE / 🔒 DEC 19 / ⏳ ENDING SOON chips, featured
+  art panels and progress bars, rarity-glow unit cards.
+- Battle HUD revamp: gradient HP bars with shield stripes + low-HP
+  gold, big boss HP bar, cooldown shading + charge bars on
+  skill/ability buttons, cleaner arena/log.
+- **Attack animations**: units dash at targets with type FX (fire
+  burst, lightning, bleed slash, poison splash, frost shards, holy
+  beam, void/cosmic blast), target flash/shake, popping damage
+  numbers; enemies animate too.
+- **Ability cut-ins**: dramatic sprite slide-in + ability banner +
+  aura flash; MC/MV/Limited abilities get the big version.
+  Animations scale with battle speed (basic FX calm above 4x) and
+  can be toggled with 🎬 ANIM in battle. No gameplay changes.
+
+## Previous update — 🧹 MC/MV CLEANUP: LUFFY STAYS! (Dec 2026)
 
 - There was too much stuff, so for **regular players** all MC units
   except **Luffy** and all MV units are removed: Naruto, Simon,
