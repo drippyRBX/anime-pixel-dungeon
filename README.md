@@ -15,7 +15,87 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — 🪐 Joe Bart is leaving (Dec 2026)
+## Latest update — 🌀👿 THE BIGGEST UPDATE EVER: MC vs MV! (Dec 2026)
+
+- **🌀 SIMON THE DIGGER — NEW MC!** Obtained in the **SPIRAL GALAXY
+  VOYAGE** event (never summonable): pilot planet to planet, beat
+  planet bosses for Spiral Energy, Simon shards, Dai-Gurren family
+  bonds and his OWN custom evo items at hard rates with pity
+  (Core Drill Shard 25%, Spiral Core 15%, Galaxy Core 8%, Tengen
+  Toppa Core 4%). Forms: Base → Lagann → Gurren Lagann →
+  Arc-Gurren Lagann → **TENGEN TOPPA GURREN LAGANN (MC)** with
+  **Spiral Power** stacking in battle (+4% damage/stack, max +80%).
+  Own MC trait pool, Team Dai-Gurren family, 🐷 BOOTA familiar from
+  the final planet.
+- **🪤 GOBLIN SLAYER — SUPPORT MC!** Obtained in the **GOBLIN NEST
+  CAMPAIGN** (never summonable): clear caves/villages for Guild
+  Coins, shards, party bonds and his custom evo items (Trap Kit
+  25%, Silver Rank Badge 15%, Goblin Lord Heart 8%, Doom Core 4%,
+  all pity). Forms: Rookie → Goblin Slayer → Silver Rank →
+  Nightmare of Goblins → **DOOM SLAYER (MC)**. Not the strongest
+  DPS — the best helper: stun traps that work on bosses (with
+  diminishing returns), poison/fire traps, healing, buffs, cleanse,
+  shields and revive. Own MC trait pool, party family,
+  🕊️ PRIESTESS SPIRIT familiar.
+- **🥷 LLOYD, THE GREEN NINJA — NEW MC!** Obtained in the
+  **NINJAGO REALM VOYAGE** event (never summonable): voyage realm
+  to realm (Ninjago City → Source Dragon Temple) for Elemental
+  Essence, Lloyd shards, Ninja Team family bonds and his OWN custom
+  evo items at hard rates with pity (Jade Dragon Shard 25%, Golden
+  Power Core 15%, Elemental Crystal 8%, Dragon Form Core 4%).
+  Forms: Young Lloyd → Green Ninja → Golden Ninja → Elemental
+  Master → **ULTIMATE SPINJITZU MASTER (Dragon Form, MC)**.
+  Balanced elemental MC — Spinjitzu tornado AoE + elemental
+  combos. Own MC trait pool, Ninja Team family (Kai/Jay/Cole/Zane/
+  Nya/Wu/Misako/Pixal), 🐉 ELEMENTAL DRAGON familiar from the
+  final realm. New **Elemental gear set** too.
+- **👿 NEW RARITY: MV — MAIN VILLAIN!** The opposite of MC: top-tier
+  OP villains with a black/red/purple 👿 MV badge, their OWN
+  exclusive MV trait pools (never on MC/normal units, MC traits
+  never on MVs), **LEGIONS** instead of families (villain crew
+  bonds, stronger than gear), **DARK FAMILIARS**, form switching,
+  and their OWN custom evo items from their OWN villain campaigns
+  at hard rates with pity (25%/15%/8%/4%, pity 8/12/20/30 —
+  unbuyable, untradeable). MVs are **never summonable** — earn
+  them in their campaigns (node 1 grants the villain, final node
+  grants the dark familiar, once per account):
+  - **👿 LORD GARMADON** (Lloyd's opposite) — **GARMADON'S
+    CONQUEST** campaign (Underworld Gate → Oni Emperor's Throne).
+    Forms: Lord Garmadon → Dark Lord → Mega Weapon → Oni
+    Garmadon → **ONI EMPEROR (MV)**. **Corruption** stacks: enemies
+    take +3% damage and deal -2% per stack (max 10, then stunned).
+    Garmadon Legion (Skulkin/Serpentine/Stone Army/Nindroids/
+    Overlord/Oni Warband...), 🐲 OVERLORD DRAGON dark familiar.
+  - **👿 THE ANTI-SPIRAL** (Simon's opposite) — **ANTI-SPIRAL
+    DESPAIR** campaign (Despair Gate → Anti-Spiral Throne). Forms:
+    Messenger → Spiral Nemesis → Galaxy Despair → Absolute
+    Despair → **ANTI-SPIRAL KING (MV)**. **Despair** stacks: enemy
+    attack -3% and charge drained per stack. Anti-Spiral Legion,
+    🌀 DESPAIR SPIRAL dark familiar.
+  - **👿 GOBLIN LORD** (Goblin Slayer's opposite) — **GOBLIN
+    EMPIRE** campaign (Nest Throne → Goblin God Throne). Forms:
+    Goblin Lord → Hobgoblin King → Goblin Paladin → Demon Lord →
+    **GOBLIN GOD (MV)**. **Horde** strikes: minions hit with him,
+    poison enemies and heal him. Goblin Legion, 👹 HOBGOBLIN
+    BRUTE dark familiar.
+  - New **Villain gear set** (+damage, lifesteal, boss damage),
+    MV achievements/quests (collect all 3 MVs, clear villain
+    campaign nodes). Simon stays the strongest raw unit overall;
+    the villains are right behind him with nastier debuffs.
+- **📖 Chapters 9–12** (Stages 41–60): Spiral Frontier, Goblin
+  Wastes, Galaxy Core, Doom Throne — new mechanics, bosses,
+  dialogue, quests, Cosmic/God Core pity farming.
+- **🐲 New raid bosses**: ANTI-SPIRAL and GOBLIN LORD, unique
+  models/abilities. **New gear sets**: Spiral + Goblin + Elemental.
+- **📜 Weekly quests**, more daily/achievement/event quests,
+  **🏅 Infinite Mode floor milestones** (10/25/50/75/100).
+- **⚙️ QoL**: claim-all quests, auto-equip best gear, team presets
+  (5 slots), hero/wiki search+filter+sort, stage sweep x1/x5 for
+  cleared stages, settings toggles (skip summon animation, fast
+  summon results, sell confirmation), pity counters shown on
+  banners/chapters/event nodes. Update log v5.
+
+## Previous update — 🪐 Joe Bart is leaving (Dec 2026)
 
 - **⏳ JOE BART LEAVES IN 2 DAYS**: the JUPITER 2011 banner + event
   END **December 19, 2026 at 6:25 PM (ET)** and close automatically
