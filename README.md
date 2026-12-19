@@ -351,3 +351,9 @@ actions. `bun build.mjs` in that folder regenerates this site.
   reset pity. Evo-item source lists include all new sources + pity.
 - Grand Line Voyage visibility: builtin events always render first
   and custom events can no longer shadow a builtin event id.
+
+## Update v12 — ☠️ GRIM REAPER (ADMIN rarity)
+
+Admin/Owner-exclusive unit, auto-granted to staff accounts on login.
+Seven abilities, Souls mechanic, Death Mark, Fear Aura, tap-to-target.
+Regular players: nothing changes. He is quiet. ...
