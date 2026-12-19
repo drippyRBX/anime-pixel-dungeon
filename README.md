@@ -15,7 +15,27 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — 🚀 MEGA QoL UPDATE (v10, Dec 2026)
+## Latest update — ⚡ PERFORMANCE UPDATE (v11, Dec 2026)
+
+- **Less lag on phones**: removed the expensive glass `backdrop-filter`
+  blur from every panel/card/badge (the #1 mobile lag cause — it now
+  lives only on the top HUD + bottom nav), dropped fixed background
+  attachment, per-card blur filters and full-screen modal blur.
+- **No more whole-tab re-renders**: countdown timers tick inside their
+  own tiny label components instead of re-drawing the Summon/Events
+  tabs every second; animations pause when the tab is hidden.
+- **Capped lists**: heroes/collection/wiki (48), gear (40), quests
+  (30), leaderboard (30) and arena rivals (15) render a first page
+  with SHOW MORE; offscreen cards use `content-visibility`.
+- **Battle lighter**: fighter views no longer remount every tick
+  (component hoisted), FX/damage-number counts capped.
+- **⚡ Performance Mode** (Account → Settings): no blur, snow or idle
+  animations, lighter battle FX. Auto-enables on struggling phones
+  (low memory/cores, reduced-motion, or slow load frames).
+- Loading screen kept (snow 36→18 flakes), Firebase scripts deferred
+  with preconnect. Same modern look, no gameplay changes.
+
+## Previous update — 🚀 MEGA QoL UPDATE (v10, Dec 2026)
 
 - **Fortnite-style loading screen**: full-screen Season 2 key art
   (Luffy Gear 5 / Krampus / Joe Bart lineup), gradient sky, falling
