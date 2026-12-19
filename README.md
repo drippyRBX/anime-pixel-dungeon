@@ -15,6 +15,55 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
+## 🌑 EL SILBÓN VS 15 NIGHTMARES — custom event (v16, Dec 19, 2026)
+
+Rizz: "custom event like the meme of el silbon vs 15 nigtmares" —
+boss event, earn El Silbón as a unit. **Live for everyone** (regular
+players included), first card in the Events tab. Dark night-plains
+theme, whistle motif: **🎵 if the whistle sounds FAR, he's CLOSE.**
+
+- **15 Nightmare nodes in order** (map + N1–N15 chips): El Duende,
+  La Llorona, El Sombrerón, La Siguanaba, El Cadejo Negro, La Tunda,
+  El Chupacabra, La Patasola, El Mohán, La Madremonte, La Sayona,
+  El Familiar, La Muerte, The Whistle Hounds, then the finale.
+  Each has its own mechanic (resist/weak/regen/reflect/enrage) AND
+  its own boss ability (AoE/stun/heal/shield/drain/summon).
+  Scaling raw power 20K → 7.84M (finale boss ≈677K HP / 21K ATK —
+  beatable by a strong regular Gear 5/Aurora/Krampus team; staff
+  units melt it, as intended).
+- **Finale: EL SILBÓN, THE WHISTLING MAN** — tall thin sprite with
+  hat + sack of bones. **Whistle phases** swap every 5 ticks:
+  FAR whistle = he's CLOSE (team SILENCED — no ability charge gain,
+  heroes deal −25% to him, he hits +20% fear aura); CLOSE whistle =
+  he's far (SAFE window: +50% damage to him, he hits −30%).
+  BONE SACK SLAM AoE every 8 ticks; under 30% HP he ENRAGES (+40%).
+  Phase banner on his fighter card + log lines.
+- **Earn EL SILBÓN** (??? rarity, Void, Mage, power 11,500 /
+  HP 40,000 / ATK 9,600 — Aurora/Krampus tier, below Gear 5,
+  maxed best hit ≈1.62M, inside the <10M cap): **guaranteed on
+  finale first-clear**. Never summonable, never tradeable.
+  WHISTLE OF DEATH (AoE + stun/silence + fear −25% enemy damage),
+  passive Inverted Whistle (enemies −18% damage, 20% stun on hit).
+  Evolves to EL SILBÓN: THE BONE COLLECTOR (60 shards + cores).
+- **Shards bank before you own him**: every node first-clear +5
+  (finale +20), replay +2 (finale +5), plus a shard drop roll on
+  every win (25% +5, pity 6). Bank folds into the unit at grant.
+  Full first-clear run ≈ 90 fixed shards + drops + 6,000 🦴 Bones —
+  enough to evolve right after the finale. 5 stars (300 shards
+  total) ≈ 30–45 finale replays (260 Bones + 5 shards + drops each).
+- **Event shop** (🦴 Bones): 10 El Silbón shards / 500, 5 trait
+  tokens / 300, plus the generic shop (tickets/gems/coins/gear/
+  stones/cores). Event quests (5/15 nodes, 25 wins). Battle Pass
+  kill XP counts here like everywhere.
+- Implementation: reuses the MC-event map pipeline (`MC_EVENT_MAPS.
+  elsilbon`, mode `mcevent`) with regular-player access explicitly
+  allowed (not in `STAFF_ONLY_EVENT_IDS`; `completeBattle` blanket
+  mcevent block exempts it), `silbonShardBank` state, node
+  `bossAbility`/`whistle` fields, Battle whistle helpers
+  (`whistlePhaseForTick` etc.). Update log v16; loading tip added.
+  Battle Pass Season 2 + Krampus 0.01%/2,500 untouched.
+  Tests: `bun test/silbon.test.mjs` (38 checks).
+
 ## Latest update — 🎟️ BATTLE PASS (v15, Dec 19, 2026)
 
 - **Battle Pass per update/season** (new **Pass** tab, 11 tabs total):
