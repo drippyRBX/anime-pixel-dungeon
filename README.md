@@ -15,7 +15,23 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — ✨ UI REVAMP + BATTLE ANIMATIONS (Dec 2026)
+## Latest update — 🌌 MODERN UI REWORK (Dec 2026)
+
+- **Everything modern**: deep navy/charcoal theme, glass panels
+  (translucency + blur), neon gold/cyan/purple accents, rounded
+  16–20px corners and soft shadows across EVERY screen — login,
+  Story, Summon, Shop, Quests, Events, Arena, Trade, Team, Wiki,
+  Account, modals and toasts.
+- Pixel font kept for the logo/headings/numbers; clean modern sans
+  for body, labels and buttons. Glass top HUD with currency pills,
+  floating glass bottom nav with glowing gold active tab, modern
+  battle HUD/boss bar/damage numbers (attack animations + ability
+  cut-ins unchanged), modern unit cards with rarity glow.
+- Mobile-first: fits 360px, 44px+ tap targets, safe areas, reduced
+  motion respected. **No gameplay/data changes** — same accounts,
+  units and progress.
+
+## Previous update — ✨ UI REVAMP + BATTLE ANIMATIONS (Dec 2026)
 
 - Same pixel style/feel, cleaner and a little more modern: floating
   pill bottom nav (10 tabs, active-tab highlight, safe-area padding),
