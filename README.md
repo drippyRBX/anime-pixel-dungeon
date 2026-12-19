@@ -365,3 +365,12 @@ infinite floor 62 boss HP 10.4B → ~12.8M. No maxed hit reaches 10M.
 Grim Reaper ships COMPLETE for Admin/Owner (Lv1000, 5★, DEATH
 INCARNATE, FINAL SILENCE, exclusive Death Gear set +10 equipped).
 Detail in ../anime-pixel-dungeon-site-src/README.md.
+
+## 👑 Staff Units Unleashed (Dec 19, 2026, ?v=20, GAME_VERSION 14)
+Admin/Owner-exclusive units (Grim Reaper + staff MC/MV) are exempt
+from the balance curve: maxed best abilities land ~56M–115M
+(Reaper Final Judgment ~115.0M, Simon ~88.1M). Regular units
+unchanged (Gear 5 ~2.44M, cap <10M) and will power-creep up in
+future updates. Arena: regular players never face staff teams
+(filtered server + client). Detail in
+../anime-pixel-dungeon-site-src/README.md.
