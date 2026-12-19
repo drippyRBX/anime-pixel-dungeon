@@ -357,3 +357,11 @@ actions. `bun build.mjs` in that folder regenerates this site.
 Admin/Owner-exclusive unit, auto-granted to staff accounts on login.
 Seven abilities, Souls mechanic, Death Mark, Fear Aura, tap-to-target.
 Regular players: nothing changes. He is quiet. ...
+
+## ⚖️ Balance Update (Dec 19, 2026, ?v=19, GAME_VERSION 13)
+Smaller numbers, same power: maxed Gear 5 ATK 221M → ~171K, Bajrang
+Gun ~169M+ → ~2.44M vs boss; stage 60 boss HP 1.28B → ~3.75M;
+infinite floor 62 boss HP 10.4B → ~12.8M. No maxed hit reaches 10M.
+Grim Reaper ships COMPLETE for Admin/Owner (Lv1000, 5★, DEATH
+INCARNATE, FINAL SILENCE, exclusive Death Gear set +10 equipped).
+Detail in ../anime-pixel-dungeon-site-src/README.md.
