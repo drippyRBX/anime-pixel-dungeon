@@ -15,7 +15,34 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — 🌌 MODERN UI REWORK (Dec 2026)
+## Latest update — 🚀 MEGA QoL UPDATE (v10, Dec 2026)
+
+- **Fortnite-style loading screen**: full-screen Season 2 key art
+  (Luffy Gear 5 / Krampus / Joe Bart lineup), gradient sky, falling
+  snow, striped loading bar with %, rotating tips, tap-to-enter +
+  skip. Never blocks login.
+- **Favorites ⭐ / wishlist 💖 / gear locks 🔒**: favorited units and
+  locked gear can't be traded; locked gear can't be sold. Recent
+  summons row, bulk sell junk (equipped/locked/Secret/MC protected),
+  max-level / auto-equip / star-up / unequip whole team.
+- **Mail 📬 + daily login calendar 📅** (7-day loop, streaks),
+  badges 🏅, account stats + collection %, profile flair (showcase
+  unit, emote, accent themes), copy username/profile, help center +
+  getting-started checklist.
+- **Search/filter/sort everywhere**: heroes (owned/missing/fav/wish/
+  recent/team), gear, shop (affordable/owned/compare), quests
+  (pin to HUD, claimable-first), events, stages, leaderboard,
+  trade history. Empty states with clear-filter actions.
+- **Battle QoL**: pause/resume, battle timer + enemies/HP left,
+  team damage meter + MVP, tap any fighter to inspect, battle log
+  history, damage-numbers + reduced-motion settings.
+- **Settings/accessibility**: text size, high contrast, reduced
+  motion, compact cards, SFX blips, pity-bar toggle. Toast queue,
+  nav badges (mail/quest ready), daily-reset countdowns.
+- No balance/economy changes beyond small calendar/mail gifts;
+  role gating (Admin/Owner-only MC/MV content) unchanged.
+
+## Previous update — 🌌 MODERN UI REWORK (Dec 2026)
 
 - **Everything modern**: deep navy/charcoal theme, glass panels
   (translucency + blur), neon gold/cyan/purple accents, rounded
