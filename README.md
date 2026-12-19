@@ -2,7 +2,7 @@
 
 This is the **exact in-app version** of Anime Pixel Dungeon, put on
 the public link: same screens and tabs (Story / Summon / Quests /
-Events / Arena / Trade / Team / Wiki / Account), same characters and sprites,
+Events / Arena / Trade / Team / Wiki / Pass / Account), same characters and sprites,
 same Joe Bart limited banner with serial numbers, shiny rolls,
 banked shards and the pixelated summon cutscene, same battle system
 (unit types, passives, stage menu, raid bosses), evolution, gear,
@@ -15,7 +15,51 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
-## Latest update — ⚡ PERFORMANCE UPDATE (v11, Dec 2026)
+## Latest update — 🎟️ BATTLE PASS (v15, Dec 19, 2026)
+
+- **Battle Pass per update/season** (new **Pass** tab, 11 tabs total):
+  data-driven `BATTLE_PASSES` catalog in `src/catalog.ts` — each new
+  update adds a pass with a **different tier-100 unit**; the current
+  pass is the latest started one, old progress/units stay owned,
+  new pass starts at tier 1.
+- **Current pass: 🎟️ SEASON 2 · KRAMPUS CHRISTMAS PASS**,
+  Dec 19, 2026 00:00 ET → Jan 18, 2027 00:00 ET, then 7 grace days
+  to claim; after that unclaimed unlocked rewards auto-claim on
+  login with a mail summary (idempotent).
+- **XP from killing enemies** (main source): 20 XP/kill, boss kill
+  100 XP total, counted server-side in `completeBattle` with caps
+  (max 12 kills / 3 boss kills / 300 XP per battle). Quests +25 XP,
+  daily login calendar +50 XP. Sweep and test dummy give no pass XP.
+  Losses still pay for kills achieved.
+- **100 tiers**: tier 1→2 costs 100 XP, +2 XP per tier (99→100 =
+  296), total **19,602 XP ≈ 140 average battles ≈ 800 kills**
+  (boss bonus included) — reachable by active play in the season.
+- **Rewards every tier** on free + premium tracks (coins, gems,
+  tickets, trait tokens, Candy Canes, gear, Aurora shards);
+  milestones at 10/25/50/75. Free shard total 100, premium 310
+  (combined 410 — enough to evolve + 5-star). Shards/shiny claimed
+  before owning the unit are banked and applied on grant.
+- **Tier 100 = ❄️ AURORA, Queen of the Northern Lights** (Ultra,
+  Frost, God Mage) on the **FREE** track — F2P always gets her.
+  Stronger than Krampus, below Gear 5 Luffy, inside the balance
+  curve (<10M best hit). AURORA COLLAPSE stun AoE + Aurora Veil
+  passive (30% stun on hit). Evolves to AURORA, ETERNAL WINTER
+  QUEEN. Never summonable, never tradeable (wiki: Battle Pass
+  tier 100). Duplicate grant = +60 shards.
+- **Premium Pass: 3,000 in-game gems** (no real money), retroactive
+  claims; premium tier 100 = ✨ shiny Aurora + 160 shards + loot.
+- Claim single / claim all, nav badge shows claimable count,
+  anti-double-claim server-side, progress persists per account.
+- **🎄 Krampus rates changed (Rizz: "he's that good")**:
+  **0.01% per pull** (`KRAMPUS_RATE = 0.0001`), **pity guaranteed
+  by pull 2,500** (`KRAMPUS_PITY = 2500`). Existing pity counters
+  are preserved (normalize clamp uses the new max). UI, rates
+  viewer and wiki all show 0.01% / 2,500.
+- Tests: `bun test/battlepass.test.mjs` (46 checks: curve/caps,
+  claims, premium, banking, tier-100 grant, Aurora balance/gating,
+  rollover, expiry settlement, Krampus rates/pity preservation).
+
+## Previous update — ⚡ PERFORMANCE UPDATE (v11, Dec 2026)
 
 - **Less lag on phones**: removed the expensive glass `backdrop-filter`
   blur from every panel/card/badge (the #1 mobile lag cause — it now
