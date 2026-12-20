@@ -1,3 +1,19 @@
+## 🔥 MORE REAL SPRITES: SLAYER FORM, MEGA WEAPON, NEMESIS + GALAXY (v36, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled,
+contact-sheet eyeballed (all clearly recognizable): **Goblin Slayer
+Slayer form** (worn steel helmet, red eye slit, sword + skull shield,
+trap-set + potion-throw), **Garmadon Mega Weapon** (four-armed dark
+lord, huge golden-purple mega weapon slash, dark spinjitzu tornado),
+**Anti-Spiral Nemesis** (cyan spiral markings, despair beam, nemesis
+field), **Anti-Spiral Galaxy Despair** (green galaxy spiral chest,
+galaxy collapse blast) — 8 frames each, atlas extended 63→67 rows
+(1280x12864, 536 frames, q47 ~3.17MB), REAL_SPRITES wired
+(battle/menu/login/summon/cards). 46 hero units/forms + 10 raid bosses
++ 10 monsters now real. Pending honest: Anti-Spiral Absolute, Goblin
+Lord Hobgoblin/Paladin/Demon, generics. No Firestore rules change in
+v36. Local only — parent deploys (?v=42).
+
 ## 🔥 MORE REAL SPRITES: GOBLIN LORD RAID, DARK LORD + ONI GARMADON, MESSENGER (v35, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
