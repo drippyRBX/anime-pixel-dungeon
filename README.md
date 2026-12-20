@@ -1,3 +1,21 @@
+## 🔥 FINAL REAL SPRITES: ABSOLUTE + GOBLIN LORD FORMS (v37, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled,
+contact-sheet eyeballed (all clearly recognizable): **Anti-Spiral
+Absolute Despair** (white spiral markings, despair beam, galaxy
+collapse), **Goblin Lord Hobgoblin King** (gold crown, club smash,
+horde roar), **Goblin Paladin** (silver holy armor, sword + shield),
+**Goblin Demon Lord** (red horns/wings, flaming claws, demon portal)
+— 8 frames each, atlas extended 67→71 rows (1280x13632, 568 frames,
+q47 ~3.30MB), REAL_SPRITES wired. **Audit: all 43 heroes, every
+MC/MV form, 10 monsters and 10 raid bosses now map to real sheets —
+zero code-drawn units.** The 24 generic heroes use closest real
+archetype sheets matched by element/role (e.g. Ren/Kenji→Ace,
+Mika/Hana→Nami, Yuki/Freya/Seraphina/Aurelia→Aurora, Ryujin→Sea
+Emperor raid, Void King→Anti-Spiral King); own unique sheets can
+replace archetypes later. No Firestore rules change in v37. Local
+only — parent deploys (?v=43).
+
 ## 🔥 MORE REAL SPRITES: SLAYER FORM, MEGA WEAPON, NEMESIS + GALAXY (v36, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled,
