@@ -17,6 +17,57 @@ work between real players.
 
 
 
+## 🎨 STYLE C SPRITES + FULL-SCREEN MENU + MODE SELECT (v23, Dec 20, 2026)
+
+Rizz: "characters to actually be moving not some emojis… better
+looking pixel art this one looks mashed up and doesn't look like the
+characters at all" — he picked **Style C (clean 32-bit JRPG)** from
+reference sheets, then: "I don't want the bottom stuff… full screen
+main menu", an animation sample, and a full-screen mode/stage
+select reference ("when u click story it alike a drop down make it
+like this… full screen this for story raid and everything else").
+
+**Sprites:** every unit/enemy/boss redrawn Style C on the 48x72 grid —
+bigger readable heads/faces, clean silhouettes, bright signature
+colors, outline + simple shading, aura flames as a few big tongues
+(no noise confetti). Signature features per character: Gear 5 cloud
+hair + huge grin + purple sash, Baryon/KCM chakra cloak + seal,
+Reaper void face + giant curved scythe, Krampus red demon face +
+ram horns + bell chain + sack, Aurora crown + gown, Zoro haramaki +
+3 swords, Sanji suit + flaming leg, Chopper pink hat + blue nose,
+etc. **Real frame animation** (procedural pose frames, arms/weapons
+actually move): idle x4, attack windup/strike/recover x3, ability
+x2, hurt, death, enemy walk x4 — in TD battle (towers attack, enemies
+walk/hurt), menu team, login/loading keyart, summon reveal, unit
+cards. One shared ~9fps ticker (`src/Sprite.tsx`), cached frames,
+Performance Mode/ANIM toggle respected. Emoji-as-character removed
+(keyart props, battle kind markers). Sample preview for Rizz:
+`files/animation-sample.html` (standalone, Gear 5/Baryon/Reaper/
+Krampus/Aurora idle+attack vs dummy + ability VFX buttons).
+
+**Full-screen main menu, NO bottom nav:** the bottom tab bar is
+deleted. The menu scene is the hub — PLAY, Codes, Rerolls, Units,
+Shop, Summon, Quests, Events, Trade, Wiki, Chat, Account, Settings,
+Battle Pass, profile/currencies top, level/EXP + pass bottom.
+Badges on menu buttons (chat unread, quest ready, pass claimable,
+mail). Sub-screens get ← MENU back button. Battle HUD/tower bar
+unchanged (gameplay).
+
+**Full-screen mode/stage select:** Play hub and Story use the
+reference layout — left list (art thumbnail + name + stars), right
+big preview (map art, name, stage nodes 1-5 locked/unlocked,
+NORMAL/HARD toggle), LOOT panel (real reward icons/amounts,
+first-clear bonus, drop %), bottom BACK + AUTO STAGE + big green
+SELECT. Portrait: list becomes top carousel, preview below.
+**Hard mode (story):** enemies x2.5 HP/ATK, loot x2 (coins/gems/
+tickets/stones), gear guaranteed — `HARD_ENEMY_MULT`/`HARD_LOOT_MULT`
++ `hardLoot()` in catalog, enforced in `completeBattle`.
+
+Tests: `test/stylec.test.mjs` (all heroes/forms render, clean
+palettes, signature colors, frames differ, no emoji characters, no
+bottom nav, menu routes/badges/back, mode select, hard loot).
+GAME_VERSION 23. Local only — parent deploys (?v=29).
+
 ## 🏠 MAIN MENU + UNIT ANIMATION + ABILITY VFX + CODES (v22, Dec 20, 2026)
 
 Rizz sent a reference main menu: "I want the main menu to look like
