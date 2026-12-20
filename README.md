@@ -1,3 +1,31 @@
+## ACTUAL MODELS + SMOOTH ENEMIES (v38, Dec 20, 2026)
+
+Rizz: "Don't use emojis I want u do use actually models for stuff
+like the base and spawn" + menu screenshot "use actual models for
+this" + "enemies feel a little laggy they move laggy fix please".
+Generated 4 green-screen Style C sheets (structures / nature+props /
+menu icons A / menu icons B), flood-fill chroma-keyed (green foliage
+survives), sliced, contact-sheet eyeballed, packed into ONE decor
+atlas `assets/decor-atlas.webp + REPLACED assets/sprites-atlas.webp (q75 rows 0-35) + NEW assets/sprites-atlas-2.webp (q75 rows 36-70)` (1536x960, 36 models, ~394KB):
+torii, portal, barn, tent, castle, volcano, cabin, arena, tree,
+pine, snowpine, cactus, cherry, rock, target, snowman, gravestone,
+lantern, bones, chest, ticket, dice, star, cart, crystalball,
+scroll, book, chat, swords, gear, hero, trade, heart, coin, gem,
+moon. Individual models kept locally in `assets/decor/` (not loaded).
+Battle: base=torii model, spawn=portal model, all theme decorations
+are models with shadows; HUD/upgrade/victory/ability scenes/
+projectiles/stun/death/tower markers use models or pixel shapes.
+Main menu: every button + currency + PLAY + Battle Pass + scene
+moon/torii/trees are models, labels kept. Smooth enemies: engine
+still ticks 10Hz, rendering interpolates path distance on
+requestAnimationFrame with transform-only DOM writes (no per-frame
+React re-render), walk-frame step syncs to enemy speed. Honest:
+emoji remain in some older text screens (shop/quests/wiki lists,
+chat emotes, log history); battle + main menu are model-based.
+**Deploy needs the NEW file `assets/decor-atlas.webp + REPLACED assets/sprites-atlas.webp (q75 rows 0-35) + NEW assets/sprites-atlas-2.webp (q75 rows 36-70)`** plus root
+index.html/README and assets/app.js/app.css. No Firestore rules
+change. Local only — parent deploys (?v=44).
+
 ## 🔥 FINAL REAL SPRITES: ABSOLUTE + GOBLIN LORD FORMS (v37, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled,
@@ -1144,3 +1172,5 @@ unchanged (Gear 5 ~2.44M, cap <10M) and will power-creep up in
 future updates. Arena: regular players never face staff teams
 (filtered server + client). Detail in
 ../anime-pixel-dungeon-site-src/README.md.
+
+- v38 expanded: reward-claim timeout root-caused (huge full save payload + retry ladder >15s; retry could double-grant). Fixed: lean minimal save for big payloads, fast loadMe on completeBattle, idempotent claimId (lastClaims), local-first pending claim in localStorage + 3x auto-retry + resume on login. Atlas q47→q75 split 2 files, preloaded. Polish: menu names wrap, pill alignment, rewards models.
