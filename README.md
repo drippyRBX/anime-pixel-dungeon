@@ -17,6 +17,19 @@ work between real players.
 
 
 
+## 🔥 REAL SPRITES (v24, Dec 20, 2026)
+
+Rizz rejected code-drawn sprites ("they look nothing like that"). Real
+generated Style C sprite sheets, chroma-keyed into transparent frames in
+`assets/sprites/` (8 frames/unit: idle x2, windup, strike, ability, pose,
+hurt, victory; 192px tall WebP, ~676KB total for 7 units).
+**Upgraded:** Gear 5 Luffy, Baryon Naruto, Grim Reaper, Krampus, Aurora,
+El Silbón, Zoro — real art in battle/menu/login/summon/cards with frame
+animation. **Still code sprites pending next batch:** everyone else
+(Sanji sheet generation was blocked; Luffy base, Nami, Chopper, Law, Ace,
+Joe Bart, Simon, Goblin Slayer, Lloyd, Naruto base, Garmadon,
+Anti-Spiral, Goblin Lord + generics/enemies).
+
 ## 🎨 STYLE C SPRITES + FULL-SCREEN MENU + MODE SELECT (v23, Dec 20, 2026)
 
 Rizz: "characters to actually be moving not some emojis… better
