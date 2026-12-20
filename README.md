@@ -1,3 +1,33 @@
+## POLISH MARATHON BATCH 1 (v39, Dec 20, 2026)
+
+Deep audit (battle/UI/save) + fixes. Save safety: apdRev/mirrorRev
+revision tracking — minimal saves no longer roll back heroes/gear/
+team/evo/family on reload; trade cross-write bumps mirrorRev
+(**firestore.rules changed: mirrorRev added to tradeExecutionAllowed
+— parent must publish rules**). Welcome mail one-time
+(welcomeMailClaimed, was infinitely re-claimable), unclaimed mail
+never cap-dropped, lastClaims 10->100, claimId format validated.
+finiteInt guards: buyEvoItem qty, battle stageId/stars/damage/kills,
+event stage 1-5, infinite floor/rewards capped finite; normalizeState
+clamps core currencies/heroes/stats and drops unknown heroes.
+Auth: per-token requireUid in-flight/fail maps (wrong-account load
+fix), waitAuthUser 8s timeout, login tries all email versions,
+cancel != prompt failure, recovery flag cleared on switch.
+Battle: staff auto-ability 0.8s throttle (manual unlimited), perf
+scene cap slice(-0) bug fixed, finish/FX timers cleared on unmount,
+dummy never auto-wins, interp alpha cap 1.6->1.15, placement
+deselects hero, inspect clears on leak, shield partial absorption,
+wave-call queue cap, important events evict dmg/fx at cap.
+UI/models: IconModel maps catalog emoji icons to decor models
+(loot panel + Play thumbs/headers now models), perf mode no longer
+deletes HUD, chat 44px targets + break-words + dvh, preset row
+wraps, HUD pfp 44px + pills shrink-0, inputs/selects/range 44px,
+large-text reaches 9/10px, decor flex:none, mode list padding.
+Sprite/countdown tickers resume after tab hide.
+Tests: new test/polish1.test.mjs 14/14; all non-browser suites pass
+(browser skipped, known VM fixture). tsc clean. Local only,
+parent deploys ?v=45 + publishes firestore.rules.
+
 ## ACTUAL MODELS + SMOOTH ENEMIES (v38, Dec 20, 2026)
 
 Rizz: "Don't use emojis I want u do use actually models for stuff

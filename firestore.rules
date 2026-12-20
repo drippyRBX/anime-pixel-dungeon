@@ -281,7 +281,7 @@ service cloud.firestore {
         && t.get('confirmTo', false) == true
         && onlyChanged(['heroes', 'gear', 'coins', 'gems', 'tickets',
                         'rerolls', 'inventory', 'power', 'team',
-                        'pendingTradeId']);
+                        'pendingTradeId', 'mirrorRev']);
     }
 
     // Legal trade status transitions (see trades match below).
