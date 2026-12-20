@@ -16,6 +16,84 @@ with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
 
+## 🚫 BAN SYSTEM + 🔑 FORGOT PASSWORD + 🎁 GIVEAWAYS/MANAGER/TITLES (v18, Dec 19, 2026)
+
+Rizz: "When you get banned make sure u can set the time and say why
+they was banned and they can't do anything and add permanently bans
+where they can't make an account anymore" + admin tutorial +
+draggable/minimizable panel + "add forgot password" + giveaways with
+one-button maxed stacked accounts, Managers, custom admin titles with
+image + color.
+
+**Roles:** Player < Admin < **Manager** < Head Admin < Owner. Owner
+never bannable/demotable; no peer moderation. Admin/Manager ban
+players only; Head Admin also bans Managers/Admins and creates
+Managers/Admins; only Owner creates Head Admins. Manager =
+giveaways/events/chat-mod specialist with panel access, capped
+grants (like Admin), NO Reaper/MC/MV admin units (Admin+ only).
+
+**Bans:** staff pick duration (1h/1d/3d/7d/30d/custom/PERMANENT) +
+required reason (+ optional note) from the panel or a chat message.
+Banned = ban screen only (reason, time remaining/permanent, banned
+by); every API action rejects banned accounts; temp bans auto-lift
+on login; ban history in player detail; mute stays separate.
+Permanent bans blocklist username/synthetic email/device id/browser
+fingerprint (`meta/banlist`, mirrored to `meta/settings.banlist`);
+registration checks all four. Honest limit: a new device/browser can
+evade (no IP access on GitHub Pages/Firebase client) — staff re-ban;
+existing alts on a banned device are flagged ⚠️ POSSIBLE ALT in the
+panel, not auto-banned (shared devices). Unban lifts everything.
+
+**Panel:** draggable (touch+mouse, stays on screen) + minimizable to
+a floating button, position/state remembered per account/device.
+First-time staff get a role-aware tutorial (permissions, grants,
+ban/mute, chat mod, giveaways, titles, staff rules), reopenable via
+❓ PANEL TUTORIAL.
+
+**Forgot password:** synthetic emails have no inbox, so each account
+gets a **recovery code** at sign-up (shown once — save it); existing
+accounts generate/regenerate in Account settings with their current
+password. The code is the password of a secondary Firebase Auth
+account linked via `recoveryUid` — Firebase verifies it server-side;
+no code/hash/password is stored in Firestore. Login screen 🔑 Forgot
+password = username + code → full session, then rotate to a fresh
+code. Owner/Head Admin can issue a one-time reset code from the panel
+(logged; single-use, must rotate after use). Wrong codes fail like
+wrong passwords (Firebase throttling + client lockout after 5).
+Banned accounts stay banned. Limit, honestly: the original main
+password is not changed (impossible client-only without a backend) —
+recovery login replaces it; regenerating kills the old code.
+
+**Giveaways:** Manager/Head Admin/Owner create in the panel (title,
+prize: currency / unit / 👑 maxed stacked account, duration). Players
+enter in Events (one entry/account); draw is uniform random with
+shared-device alt entries dropped, winner announced in chat + mail
+(best-effort) and logged in the giveaway audit log; winner claims in
+Events. **Stacked settings** (panel, editable): coins/gems/tickets/
+trait tokens, unit level/stars, all-units toggle, gear count, battle
+pass premium, speed unlock. 👑 ONE-BUTTON creates a maxed stacked
+account and shows username/password once. Firebase client constraint:
+creating an account signs you into it, so creator/winner lands signed
+in as the stacked account (original account untouched; log back in
+after saving credentials). Stacked accounts are player accounts — no
+staff MC/MV/Reaper units.
+
+**Custom titles:** staff title text + color + optional gradient +
+image (gallery upload, downscaled) or emoji, with presets; shown in
+chat, leaderboard, profiles and the panel. Owner sets anyone's, Head
+Admin sets Manager/Admin/player titles, staff set their own.
+Reserved: only Owner carries an OWNER title (HEAD ADMIN/MANAGER/ADMIN
+likewise rank-locked).
+
+**⚠️ Firestore rules republish REQUIRED** for full v18 enforcement
+(ban fields on user docs, `meta/banlist`, `meta/giveaways`, Manager
+role, recovery-session writes, staff own-title writes, expiry-aware
+ban checks, username blocklist at rules level). Until republished,
+client fallbacks keep bans/giveaways working via `meta/settings`
+mirrors, but some Admin/Manager writes may be rules-blocked with an
+in-game message. Publish the latest `firestore.rules` once (covers
+v17 + v18).
+
 ## 🏰 TOWER DEFENSE REWORK + 💬 CHAT + 👑 HEAD ADMIN (v17, Dec 19, 2026)
 
 Rizz: "Rework everything… tower defense type game… Full trash game

@@ -12,12 +12,32 @@ rules_version = '2';
 //   meta/serials                limited-unit serial counters (+1 only)
 //   meta/raid                   co-op Void Dragon shared boss HP
 //   meta/settings, meta/events  staff-managed settings/events (+ chat moderation)
+//   meta/banlist                ban blocklist (username/email/device/fingerprint)
+//   recovery auth accounts      forgot-password codes (secondary Firebase
+//                               Auth users; recoveryUid links them here)
 //   dms/{id}                    private messages (participants only)
 //
-// Roles (v17): player < admin < headadmin < owner. Only the Owner
-// creates Head Admins. Head Admins manage Admins/players, never the
-// Owner or peer Head Admins. Global chat rides on user docs
+// Roles (v18): player < admin < manager < headadmin < owner. Only
+// the Owner creates Head Admins; Owner/Head Admin create Managers.
+// Manager = giveaways/events/chat-mod (bans players only, no admin
+// units). Head Admins manage Managers/Admins/players, never the
+// Owner or peer Head Admins. Giveaways live in meta/settings +
+// meta/giveaways (panel-role write); entries on player docs.
+// Custom staff titles (title/titleColor/titleGradient/titleImage)
+// are set by Owner (anyone), Head Admin (manager/admin/player) or
+// staff themselves (clause 4b); reserved OWNER title is client-
+// guarded. Global chat rides on user docs
 // (apdChat outbox) + meta/settings.chatMod moderation.
+//
+// Bans (v18): every ban has a duration (bannedUntil) or is permanent
+// (banPermanent) plus a required reason (banReason) — enforced in the
+// client API, stored on the user doc with banHistory. Banned accounts
+// cannot write gameplay/chat/trade/DM docs (isBanned() below is
+// expiry-aware: temp bans lift themselves). Permanent bans blocklist
+// username/email/device/fingerprint in meta/banlist (mirrored to
+// meta/settings.banlist); registration of a blocklisted username is
+// denied here, device/fingerprint checks run in the client (no IP
+// access on this stack — a new device can evade, staff re-ban).
 //
 // Hard rules enforced here:
 //   * Nobody can ban the Owner. Ever. By anyone, including the Owner.
@@ -70,16 +90,57 @@ service cloud.firestore {
       return myRole() == 'headadmin';
     }
 
+    function isManager() {
+      return myRole() == 'manager';
+    }
+
     function isStaff() {
       return isOwner() || isHeadAdmin() || isAdmin();
+    }
+
+    // Panel roles incl. Manager (giveaways/events/chat moderation).
+    function isPanel() {
+      return isStaff() || isManager();
+    }
+
+    // Expiry-aware: a temp ban stops counting once bannedUntil passes
+    // (auto-lift). Legacy bare `banned: true` (no until/permanent)
+    // counts as permanent until staff unbans or re-bans with a time.
+    function banActive(data) {
+      return data.get('banned', false) == true
+        && (data.get('banPermanent', false) == true
+            || data.get('bannedUntil', 0) == 0
+            || data.get('bannedUntil', 0) > request.time.toMillis());
     }
 
     function isBanned() {
       return (signedIn()
           && exists(/databases/$(database)/documents/users/$(request.auth.uid)))
-        ? get(/databases/$(database)/documents/users/$(request.auth.uid))
-            .data.get('banned', false) == true
+        ? banActive(get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
         : false;
+    }
+
+    // True when this username is on the active ban blocklist
+    // (meta/banlist, mirrored in meta/settings.banlist).
+    function usernameBlocklisted(lower) {
+      let fromBanlist = exists(/databases/$(database)/documents/meta/banlist)
+        ? get(/databases/$(database)/documents/meta/banlist).data
+            .get('usernames', {})
+        : {};
+      let fromSettings = exists(/databases/$(database)/documents/meta/settings)
+        ? get(/databases/$(database)/documents/meta/settings).data
+            .get('banlist', {}).get('usernames', {})
+        : {};
+      return (lower in fromBanlist
+              && fromBanlist[lower].get('active', true) != false
+              && (fromBanlist[lower].get('permanent', false) == true
+                  || fromBanlist[lower].get('until', 0)
+                       > request.time.toMillis()))
+          || (lower in fromSettings
+              && fromSettings[lower].get('active', true) != false
+              && (fromSettings[lower].get('permanent', false) == true
+                  || fromSettings[lower].get('until', 0)
+                       > request.time.toMillis()));
     }
 
     // True when meta/owner exists and names the caller as Owner.
@@ -147,7 +208,7 @@ service cloud.firestore {
       return hasTrade
         && myPending == tradeId
         && !isBanned()
-        && resource.data.get('banned', false) != true
+        && !banActive(resource.data)
         && ((t.get('fromUid', '') == request.auth.uid
               && t.get('toUid', '') == targetUid)
             || (t.get('toUid', '') == request.auth.uid
@@ -202,6 +263,8 @@ service cloud.firestore {
         && request.resource.data.get('uid', uid) == uid
         && request.resource.data.get('role', 'player') == 'player'
         && request.resource.data.get('banned', false) == false
+        && request.resource.data.get('banPermanent', false) == false
+        && !usernameBlocklisted(request.resource.data.get('usernameLower', ''))
         && request.resource.data.get('username', '') is string
         && request.resource.data.get('username', '').size() >= 1
         && request.resource.data.get('username', '').size() <= 32
@@ -234,8 +297,40 @@ service cloud.firestore {
         //    never promote, unban or retitle themselves.
         //    (pendingTradeId is set/cleared here by its owner.)
         (request.auth.uid == uid
-          && unchanged(['role', 'banned', 'title', 'username',
+          && unchanged(['role', 'banned', 'bannedUntil', 'banPermanent',
+                        'banReason', 'banNote', 'bannedBy', 'bannedByRole',
+                        'bannedAt', 'banHistory', 'title', 'username',
                         'usernameLower', 'createdAt', 'uid'])
+          && validImageField(request.resource.data.get('pfp', null))
+          && validImageField(request.resource.data.get('banner', null)))
+
+        // 1b) Expired temp ban self-clear: the player may clear their
+        //     own ban fields ONLY after bannedUntil has passed and
+        //     the ban was not permanent. Nothing else may change.
+        || (request.auth.uid == uid
+          && resource.data.get('banned', false) == true
+          && resource.data.get('banPermanent', false) == false
+          && resource.data.get('bannedUntil', 0) > 0
+          && resource.data.get('bannedUntil', 0) <= request.time.toMillis()
+          && request.resource.data.get('banned', true) == false
+          && onlyChanged(['banned', 'bannedUntil', 'banPermanent',
+                          'banReason', 'banNote', 'bannedBy',
+                          'bannedByRole', 'bannedAt', 'banHistory']))
+
+        // 1c) Recovery-code session: the linked secondary auth account
+        //     (recoveryUid, set only by the account owner while signed
+        //     in with their password, or by Head Admin/Owner issuing a
+        //     reset code) may save gameplay like the owner, but can
+        //     never change role/ban/recovery link/username. The code
+        //     itself is that account's Firebase password — verified by
+        //     Firebase Auth, never stored in Firestore.
+        || (resource.data.get('recoveryUid', '') == request.auth.uid
+          && resource.data.get('recoveryUid', '') != ''
+          && unchanged(['role', 'banned', 'bannedUntil', 'banPermanent',
+                        'banReason', 'banNote', 'bannedBy', 'bannedByRole',
+                        'bannedAt', 'banHistory', 'recoveryUid',
+                        'recoveryEmail', 'recoveryVersion', 'title',
+                        'username', 'usernameLower', 'createdAt', 'uid'])
           && validImageField(request.resource.data.get('pfp', null))
           && validImageField(request.resource.data.get('banner', null)))
 
@@ -248,7 +343,9 @@ service cloud.firestore {
           && request.resource.data.get('role', '') == 'owner'
           && ownerClaimedByMe()
           && request.resource.data.get('banned', false) == false
-          && unchanged(['banned', 'title', 'username',
+          && unchanged(['banned', 'bannedUntil', 'banPermanent',
+                        'banReason', 'banNote', 'bannedBy', 'bannedByRole',
+                        'bannedAt', 'banHistory', 'title', 'username',
                         'usernameLower', 'createdAt', 'uid']))
 
         // 3) Owner administering accounts: may set role/title/banned
@@ -259,7 +356,7 @@ service cloud.firestore {
         || (isOwner()
           && unchanged(['username', 'usernameLower', 'createdAt', 'uid'])
           && request.resource.data.get('role', 'player')
-               in ['player', 'admin', 'headadmin', 'owner']
+               in ['player', 'admin', 'manager', 'headadmin', 'owner']
           && request.resource.data.get('banned', false) is bool
           && (uid == request.auth.uid
                 ? (request.resource.data.get('role', '') == 'owner'
@@ -267,26 +364,37 @@ service cloud.firestore {
                 : (request.resource.data.get('role', 'player') != 'owner'
                    && resource.data.get('role', 'player') != 'owner')))
 
-        // 3b) Head Admin administering Admins/players: role
-        //     (player<->admin only), banned, title and gameplay
+        // 3b) Head Admin administering Managers/Admins/players: role
+        //     (player<->admin<->manager), banned, title and gameplay
         //     fields (grants). Never Owner, never peer Head Admins,
         //     never creates Head Admins (Owner only, clause 3).
         || (isHeadAdmin()
           && !isBanned()
           && request.auth.uid != uid
-          && resource.data.get('role', 'player') in ['player', 'admin']
-          && request.resource.data.get('role', 'player') in ['player', 'admin']
+          && resource.data.get('role', 'player') in ['player', 'admin', 'manager']
+          && request.resource.data.get('role', 'player') in ['player', 'admin', 'manager']
           && unchanged(['username', 'usernameLower', 'createdAt', 'uid']))
 
-        // 4) Admin moderation: flip `banned` and nothing else, and
-        //    only on regular players. Admins can never ban the Owner
-        //    or another admin, and cannot edit anyone's progress.
-        || (isAdmin()
+        // 4) Admin/Manager moderation: ban/unban fields and nothing
+        //    else, only on regular players. They can never ban the
+        //    Owner or staff, and cannot edit anyone's progress.
+        || ((isAdmin() || isManager())
           && !isBanned()
           && resource.data.get('role', 'player') == 'player'
           && request.resource.data.get('role', 'player') == 'player'
-          && onlyChanged(['banned'])
+          && onlyChanged(['banned', 'bannedUntil', 'banPermanent',
+                          'banReason', 'banNote', 'bannedBy',
+                          'bannedByRole', 'bannedAt', 'banHistory'])
           && request.resource.data.get('banned', false) is bool)
+
+        // 4b) Staff custom title on their OWN doc (text/color/
+        //     gradient/image only; reserved words guarded client-side).
+        || (isPanel()
+          && !isBanned()
+          && request.auth.uid == uid
+          && onlyChanged(['title', 'titleColor', 'titleGradient', 'titleImage'])
+          && request.resource.data.get('title', '').size() <= 32
+          && request.resource.data.get('titleImage', '').size() <= 160000)
 
         // 5) Trade execution: the one legal cross-player write.
         //    See tradeExecutionAllowed() in the helpers above.
@@ -312,6 +420,7 @@ service cloud.firestore {
         && request.resource.data.get('username', '').size() >= 1
         && request.resource.data.get('username', '').size() <= 32
         && request.resource.data.get('username', '').lower() == usernameLower
+        && !usernameBlocklisted(usernameLower)
         && request.resource.data.keys().hasOnly(['uid', 'username']);
 
       allow update, delete: if false;
@@ -521,12 +630,26 @@ service cloud.firestore {
     // cutscene replacement reference): readable by every signed-in
     // player, writable by Owner/admins only.
     match /meta/settings {
-      allow create, update: if signedIn() && isStaff() && !isBanned();
+      allow create, update: if signedIn() && isPanel() && !isBanned();
       allow delete: if false;
     }
 
     match /meta/events {
-      allow create, update: if signedIn() && isStaff() && !isBanned();
+      allow create, update: if signedIn() && isPanel() && !isBanned();
+      allow delete: if false;
+    }
+
+    // Ban blocklist: staff-only writes, readable by signed-in players
+    // (registration checks it). Never deleted — entries are removed
+    // by staff on unban.
+    match /meta/banlist {
+      allow create, update: if signedIn() && isPanel() && !isBanned();
+      allow delete: if false;
+    }
+
+    // Giveaways: list/settings/audit log, panel-role (Manager+) write.
+    match /meta/giveaways {
+      allow create, update: if signedIn() && isPanel() && !isBanned();
       allow delete: if false;
     }
 
