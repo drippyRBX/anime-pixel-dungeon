@@ -16,6 +16,53 @@ with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
 
+## 🗑️ DELETE ACCOUNTS (v20, Dec 19, 2026)
+
+Rizz: "Also give me the option to delete accounts" (after the login
+fix release).
+
+**Staff delete (panel):** Owner deletes anyone except the Owner
+(incl. Head Admins); Head Admin deletes Manager/Admin/players —
+never Owner or peer Head Admins; Admin/Manager delete nobody.
+Select the player in ALL PLAYERS → 🗑️ DELETE ACCOUNT → type their
+username exactly to confirm (reason optional, logged). Wipes
+profile/progress/units/chat, cancels open trades, reopens unclaimed
+giveaway wins for a redraw, cleans chat reports/mutes, frees the
+username, audit-logs it (`meta/deletedAccounts`, mirrored to
+`meta/settings.deletedAccounts`). Tutorial has a delete step
+(Head/Owner only).
+
+**Self-delete:** Account settings → 🗑️ DELETE MY ACCOUNT →
+password + type `DELETE`. Permanent, logged out after. Cancels own
+open trades and deletes own DMs. **The Owner account can never be
+deleted** by anyone, including the Owner (panel, self-delete and
+Firestore rules all block it).
+
+**Username reuse:** deleted names can be claimed fresh — unless
+permabanned: banlist entries are never removed by deletion, so a
+permabanned username/device still cannot re-register. Limited
+serials (`meta/serials`) are never reused. Staff deletion bumps
+the synthetic-email version (`meta/deletedNames`, public-read
+names+versions only) so the name is reusable immediately even
+though the orphan Firebase Auth login still holds the old email;
+that orphan is detected on its next login attempt, shown the
+account-gone screen, auto-deleted and signed out. Recovery codes
+stop working (link cleared / claim gone / uid mismatch on reuse).
+
+**Honest limits:** a client-only app cannot delete another user's
+Firebase Auth account or read/delete their DMs (DM privacy holds —
+staff-deleted players' DM docs remain orphaned for the other
+participant; self-delete removes own DMs). Deletion first
+tombstone-wipes the user doc, so the account is gone everywhere
+even if the hard-delete writes are rules-blocked.
+
+⚠️ **Firestore rules republish REQUIRED** for hard deletes
+(user doc, username claim, DM docs), staff trade-cancel cleanup
+and `meta/deletedNames` public-read. Until published: deletion
+still tombstone-wipes + registry-logs (account gone, login
+blocked), but username reuse/hard-delete finish only after the
+v20 rules publish. Deploy as `?v=26` + publish rules.
+
 ## 🛟 LOGIN FIX + NEW LOGIN MENU (v19, Dec 19, 2026)
 
 Rizz: admins got logged out / couldn't log in or create accounts,

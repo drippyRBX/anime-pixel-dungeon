@@ -13,6 +13,8 @@ rules_version = '2';
 //   meta/raid                   co-op Void Dragon shared boss HP
 //   meta/settings, meta/events  staff-managed settings/events (+ chat moderation)
 //   meta/banlist                ban blocklist (username/email/device/fingerprint)
+//   meta/deletedAccounts        deleted-account registry + audit log (v20)
+//   meta/deletedNames           freed usernames + email version (public-read)
 //   recovery auth accounts      forgot-password codes (secondary Firebase
 //                               Auth users; recoveryUid links them here)
 //   dms/{id}                    private messages (participants only)
@@ -38,6 +40,18 @@ rules_version = '2';
 // meta/settings.banlist); registration of a blocklisted username is
 // denied here, device/fingerprint checks run in the client (no IP
 // access on this stack — a new device can evade, staff re-ban).
+//
+// Account deletion (v20): Owner deletes anyone except the Owner;
+// Head Admin deletes Manager/Admin/players (never Owner/peer Head);
+// Admin/Manager delete nobody; players delete only themselves.
+// The Owner account can NEVER be deleted. Deletion frees the
+// username claim for reuse (permaban banlist entries stay, so a
+// permabanned name/device still cannot re-register) and bumps the
+// synthetic-email version in meta/deletedNames. Staff cannot delete
+// another player's Firebase Auth login (client limit) — it is
+// detected via the registry/tombstone and auto-deleted on their
+// next login attempt. DMs stay participant-only: staff still cannot
+// read them; only a participant can delete DM docs (self-delete).
 //
 // Hard rules enforced here:
 //   * Nobody can ban the Owner. Ever. By anyone, including the Owner.
@@ -172,6 +186,46 @@ service cloud.firestore {
         || (value is string && value.size() <= 750000);
     }
 
+    // Role of the account a username claim points at ("player" if
+    // the user doc is already hard-deleted).
+    function claimTargetRole() {
+      let claimUid = resource.data.get('uid', '');
+      return (claimUid is string && claimUid.size() > 0
+          && exists(/databases/$(database)/documents/users/$(claimUid)))
+        ? get(/databases/$(database)/documents/users/$(claimUid))
+            .data.get('deletedRole',
+              get(/databases/$(database)/documents/users/$(claimUid))
+                .data.get('role', 'player'))
+        : 'player';
+    }
+
+    // True when this username claim belongs to a deleted account
+    // (staff-written registry), so a new registrant may clear the
+    // stale claim and reuse the freed name. Permabanned names are
+    // still blocked by usernameBlocklisted() on create.
+    function deletedClaim(lower, claimUid) {
+      let fromRegistry = exists(/databases/$(database)/documents/meta/deletedAccounts)
+        ? get(/databases/$(database)/documents/meta/deletedAccounts).data
+            .get('usernames', {})
+        : {};
+      let fromSettings = exists(/databases/$(database)/documents/meta/settings)
+        ? get(/databases/$(database)/documents/meta/settings).data
+            .get('deletedAccounts', {}).get('usernames', {})
+        : {};
+      return (lower in fromRegistry
+              && fromRegistry[lower].get('uid', '') == claimUid)
+          || (lower in fromSettings
+              && fromSettings[lower].get('uid', '') == claimUid);
+    }
+
+    // True when a trade participant's account is deleted or gone.
+    function participantDeleted(participantUid) {
+      return !(participantUid is string && participantUid.size() > 0
+          && exists(/databases/$(database)/documents/users/$(participantUid)))
+        || get(/databases/$(database)/documents/users/$(participantUid))
+             .data.get('deleted', false) == true;
+    }
+
     // Trade execution cross-write.
     //
     // When both sides confirm a trade, the client runs ONE atomic
@@ -301,6 +355,10 @@ service cloud.firestore {
                         'banReason', 'banNote', 'bannedBy', 'bannedByRole',
                         'bannedAt', 'banHistory', 'title', 'username',
                         'usernameLower', 'createdAt', 'uid'])
+          // The Owner can never tombstone/delete themselves.
+          && (resource.data.get('role', 'player') != 'owner'
+              || request.resource.data.get('deleted', false)
+                   == resource.data.get('deleted', false))
           && validImageField(request.resource.data.get('pfp', null))
           && validImageField(request.resource.data.get('banner', null)))
 
@@ -401,15 +459,29 @@ service cloud.firestore {
         || tradeExecutionAllowed(uid)
       );
 
-      // Accounts are never deleted through the client.
-      allow delete: if false;
+      // 🗑️ Account deletion (v20): self-delete (never the Owner),
+      // Owner deletes anyone except the Owner, Head Admin deletes
+      // Manager/Admin/players (deletedRole is the pre-tombstone
+      // role, so a tombstoned peer Head Admin stays protected).
+      // Admin/Manager cannot delete other accounts.
+      allow delete: if signedIn()
+        && resource.data.get('role', 'player') != 'owner'
+        && resource.data.get('deletedRole',
+             resource.data.get('role', 'player')) != 'owner'
+        && (request.auth.uid == uid
+            || isOwner()
+            || (isHeadAdmin() && !isBanned() && request.auth.uid != uid
+                && resource.data.get('deletedRole',
+                     resource.data.get('role', 'player'))
+                   in ['player', 'admin', 'manager']));
     }
 
     // ---------- usernames ----------
     //
     // Claim doc created at registration so two players can't take the
     // same name. The doc id is the lowercase username, which makes the
-    // claim itself the uniqueness check. Immutable forever after.
+    // claim itself the uniqueness check. Immutable while the account
+    // lives; deleted with the account (v20) so the name can be reused.
 
     match /usernames/{usernameLower} {
       allow get, list: if signedIn();
@@ -423,7 +495,19 @@ service cloud.firestore {
         && !usernameBlocklisted(usernameLower)
         && request.resource.data.keys().hasOnly(['uid', 'username']);
 
-      allow update, delete: if false;
+      allow update: if false;
+
+      // 🗑️ Freed on account deletion: the account itself (never the
+      // Owner), Owner/Head Admin under the delete matrix, or a new
+      // registrant clearing a stale claim the deleted-account
+      // registry proves belongs to a deleted account.
+      allow delete: if signedIn()
+        && claimTargetRole() != 'owner'
+        && ((resource.data.get('uid', '') == request.auth.uid)
+            || isOwner()
+            || (isHeadAdmin() && !isBanned()
+                && claimTargetRole() in ['player', 'admin', 'manager'])
+            || deletedClaim(usernameLower, resource.data.get('uid', '')));
     }
 
     // ---------- trades ----------
@@ -437,9 +521,13 @@ service cloud.firestore {
     match /trades/{tradeId} {
       // Participant-only reads. List queries must filter on
       // fromUid == me or toUid == me, or Firestore rejects the query.
+      // Owner/Head Admin may also read trades to cancel a deleted
+      // player's open trades (trades are not DMs; DM privacy below
+      // is unchanged).
       allow get, list: if signedIn()
         && (resource.data.get('fromUid', '') == request.auth.uid
-            || resource.data.get('toUid', '') == request.auth.uid);
+            || resource.data.get('toUid', '') == request.auth.uid
+            || isOwner() || isHeadAdmin());
 
       allow create: if signedIn()
         && myDocExists()
@@ -459,7 +547,17 @@ service cloud.firestore {
       allow update: if signedIn()
         && myDocExists()
         && !isBanned()
-        && (resource.data.get('fromUid', '') == request.auth.uid
+        && (
+          // 🗑️ Staff cleanup: Owner/Head Admin may ONLY cancel an
+          // open trade when a participant's account is deleted/gone.
+          ((isOwner() || isHeadAdmin())
+            && resource.data.get('status', '')
+                 in ['pending', 'countered', 'accepted-confirm']
+            && request.resource.data.get('status', '') == 'cancelled'
+            && onlyChanged(['status', 'updatedAt'])
+            && (participantDeleted(resource.data.get('fromUid', ''))
+                || participantDeleted(resource.data.get('toUid', ''))))
+          || ((resource.data.get('fromUid', '') == request.auth.uid
             || resource.data.get('toUid', '') == request.auth.uid)
         && unchanged(['fromUid', 'toUid', 'fromUsername',
                       'toUsername', 'createdAt'])
@@ -480,7 +578,7 @@ service cloud.firestore {
         && (changedKeys().hasAny(['offerFrom', 'offerTo'])
               ? (request.resource.data.get('confirmFrom', false) == false
                  && request.resource.data.get('confirmTo', false) == false)
-              : true);
+              : true));
 
       // Trade history is kept; no deletes.
       allow delete: if false;
@@ -510,7 +608,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
              ['id', 'fromUid', 'toUid', 'fromUsername', 'toUsername', 'text', 'ts']);
 
-      allow update, delete: if false;
+      allow update: if false;
+
+      // 🗑️ A participant may delete DM docs (self-delete cleanup).
+      // Staff still cannot read or delete other players' DMs.
+      allow delete: if signedIn()
+        && (resource.data.get('fromUid', '') == request.auth.uid
+            || resource.data.get('toUid', '') == request.auth.uid);
     }
 
     // ---------- meta ----------
@@ -649,6 +753,22 @@ service cloud.firestore {
 
     // Giveaways: list/settings/audit log, panel-role (Manager+) write.
     match /meta/giveaways {
+      allow create, update: if signedIn() && isPanel() && !isBanned();
+      allow delete: if false;
+    }
+
+    // Deleted-account registry + audit log (v20), panel-role write,
+    // mirrored into meta/settings.deletedAccounts by the client.
+    match /meta/deletedAccounts {
+      allow create, update: if signedIn() && isPanel() && !isBanned();
+      allow delete: if false;
+    }
+
+    // Freed usernames + synthetic-email versions (v20). Public-read
+    // (names + version numbers only, no reasons) so login/register
+    // can resolve the current email version signed-out; panel write.
+    match /meta/deletedNames {
+      allow get: if true;
       allow create, update: if signedIn() && isPanel() && !isBanned();
       allow delete: if false;
     }
