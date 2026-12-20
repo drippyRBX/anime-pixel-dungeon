@@ -1,3 +1,21 @@
+## 🔥 MORE REAL SPRITES: SNAKEMAN, JOE BART, TENGEN TOPPA + DOOM (v28, Dec 20, 2026)
+
+4 new generated green-screen Style C sheets sliced/chroma-keyed/
+despilled/component-cleaned into 8 frames each (idle x2, windup,
+strike, ability, pose, hurt, victory): **Luffy Snakeman** (Black
+Mamba barrage), **Joe Bart** (astronaut, Jupiter gravity descent),
+**Simon Tengen Toppa** (galaxy mech, Giga Drill), **Goblin Slayer
+Doom form** (red-eye helmet, sword slash). Wired via `REAL_SPRITES`
+(`luffy-snakeman`, `joebart`, `simon-tengen`, `goblin-doom`
+spriteKeys) — battle, menu, login/loading, summon and cards all
+animate with real frames. Atlas extended 31→35 rows (1280x6720,
+280 frames, ~1.89MB q66); 19 hero units now real. Contact sheet
+eyeballed — all 4 clearly recognizable.
+**Pending sheets (honest):** Simon/Goblin Slayer/Lloyd/Naruto other
+forms, MVs (Garmadon, Anti-Spiral, Goblin Lord), generics, and
+4 raid bosses (Bloodhide, Sun God Guardian, Anti-Spiral, Goblin
+Lord). No Firestore rules change in v28.
+
 ## 🔥 MORE REAL SPRITES: LAW, ACE, GEAR 2 + BOUNDMAN (v27, Dec 20, 2026)
 
 4 new generated green-screen Style C sheets sliced/chroma-keyed/
