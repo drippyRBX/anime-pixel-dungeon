@@ -1,3 +1,40 @@
+## 🕹️ PIXEL UI + MEGA BUG FIX + MONSTER SPRITES (v26, Dec 20, 2026)
+
+**Named bugs fixed:** (1) Units (Naruto/Physical brawlers) not hitting
+enemies in range — flying enemies were immune to non-anti-air towers.
+Now EVERY tower hits flying in range; anti-air = +50% bonus damage.
+Brawler range 2.2→2.6 + splash, Assassin/Tank/Swordsman/Berserker
+ranges up, first shot 0.05s after placement. (2) Upgrade menu
+redesigned: pixel panel, DMG/RANGE current→next, big UPGRADE (price /
+can't-afford state) + SELL, targeting, abilities. (3) Win-screen
+stuck: finish now fires even while paused/menu/targeting (was gated
+behind pause check), VICTORY overlay has CLAIM button, claiming shows
+instantly with MENU escape + 15s timeout + RETRY CLAIM, rewards screen
+has RETRY / NEXT / MENU.
+
+**Audit fixes:** raid boss battle sprite was baked at config time
+(transparent placeholder if atlas not loaded = invisible boss) — now
+`raidBossId` passthrough + animated `RaidBossImg`; tapping enemy/tower
+while placing places on that cell instead of inspect/select; range
+circle was wrong shape (aspect-ratio on % width) — true ellipse now;
+auto-ability targeting ignores reached enemies; AoE ignores reached.
+
+**Pixel UI:** override layer at end of `theme.css` — chunky 3px black
+borders, hard offset shadows, square corners, solid saturated panels,
+dithered bg, pixel headings. Layout unchanged. Modern glass layer
+remains below for reference; cascade wins.
+
+**Real sprites:** ALL 10 monsters (Slime, Goblin, Skeleton, Lava Imp,
+Frost Wolf, Void Wraith, Dragon, Pixel God, Cave Spider, Mushroom
+Brute) + 6/10 raid bosses (Void Dragon, Magma Colossus, Plague
+Mother, Mirror Wraith, Gravity Titan, Sea Emperor) — 4 generated
+green-screen sheets, 2 walk frames each, flood-fill chroma (slime
+hole-filled), atlas now 1280x5184 / 27 rows / ~1.49MB q66.
+**Pending sheets:** raid Bloodhide, Sun God Guardian, Anti-Spiral,
+Goblin Lord; heroes Gear2/Boundman/Snakeman, Law, Ace, Joe Bart,
+Simon/Goblin Slayer/Lloyd/Naruto forms, Garmadon, Anti-Spiral,
+Goblin Lord, generics. No Firestore rules change in v26.
+
 # Anime Pixel Dungeon — public link
 
 This is the **exact in-app version** of Anime Pixel Dungeon, put on
