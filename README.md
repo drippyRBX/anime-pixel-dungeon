@@ -1,3 +1,22 @@
+## 🔥 MORE REAL SPRITES: LLOYD DRAGON, SIX PATHS, ONI EMPEROR + ANTI-SPIRAL KING (v29, Dec 20, 2026)
+
+4 new generated green-screen Style C sheets sliced/chroma-keyed/
+despilled into 8 frames each (idle x2, windup, strike, ability,
+pose, hurt, victory): **Lloyd Ultimate Spinjitzu Dragon** (green/gold
+ninja, spinjitzu tornado), **Naruto Six Paths** (truth-seeker orbs,
+Rasenshuriken), **Lord Garmadon Oni Emperor** (four arms, purple oni
+slash), **Anti-Spiral King** (galaxy cloak, despair beam). Wired via
+`REAL_SPRITES` (`lloyd-dragon`, `naruto-sixpaths`,
+`garmadon-emperor`, `antispiral-king` spriteKeys) — battle, menu,
+login/loading, summon and cards animate with real frames. Atlas
+extended 35→39 rows (1280x7488, 312 frames, ~2.06MB q66, rebuilt
+from individual frames); 23 hero units now real. Contact sheet
+eyeballed — all 4 clearly recognizable.
+**Pending sheets (honest):** Simon/Goblin Slayer/Lloyd/Naruto/
+Garmadon/Anti-Spiral other forms, Goblin Lord forms, generics, and
+4 raid bosses (Bloodhide, Sun God Guardian, Anti-Spiral, Goblin
+Lord). No Firestore rules change in v29.
+
 ## 🔥 MORE REAL SPRITES: SNAKEMAN, JOE BART, TENGEN TOPPA + DOOM (v28, Dec 20, 2026)
 
 4 new generated green-screen Style C sheets sliced/chroma-keyed/
