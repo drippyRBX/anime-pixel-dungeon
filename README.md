@@ -1,3 +1,25 @@
+## 🔥 MORE REAL SPRITES: GOBLIN LORD RAID, DARK LORD + ONI GARMADON, MESSENGER (v35, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
++ neighbor-bleed component cleanup (Messenger windup/strike bounds
+hand-placed — its despair beam connects the frames), contact-sheet
+eyeballed (all clearly recognizable): **Goblin Lord raid boss** (gold
+crown, red cape, bone armor, giant club smash, call-the-horde roar;
+wired via REAL_RAID_BOSSES goblin_lord — **every raid boss now real**),
+**Garmadon Dark Lord** (four arms, purple darkness, dark spinjitzu
+tornado), **Garmadon Oni** (white oni mask of hatred, red aura, claw
+slash + destruction burst), **Anti-Spiral Messenger** (black void
+entity, cyan spiral eyes/core, despair beam; Messenger is the
+Anti-Spiral base form, so the sheet replaces its art via
+antispiral-base → antispiral-messenger) — 8 frames each, atlas
+extended 59→63 rows (1280x12096, 504 frames, q47 ~2.97MB),
+REAL_SPRITES wired (battle/menu/login/summon/cards + raid). 42 hero
+units/forms + 10 raid bosses now real. Pending honest: Goblin Slayer
+Slayer form, Garmadon Mega Weapon, Anti-Spiral
+Nemesis/Galaxy/Absolute, Goblin Lord Hobgoblin/Paladin/Demon,
+generics. No Firestore rules change in v35. Local only — parent
+deploys (?v=41).
+
 ## 🔥 MORE REAL SPRITES: SILVER + NIGHTMARE SLAYER, GOBLIN LORD + ANTI-SPIRAL RAID (v34, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
