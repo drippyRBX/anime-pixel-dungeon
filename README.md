@@ -17,6 +17,38 @@ work between real players.
 
 
 
+## 🛟 SAVE + LOGIN FIX + MORE REAL SPRITES (v25, Dec 20, 2026)
+
+**⭐ STANDING SPRITE RULE (Rizz, Dec 20, 2026): every unit — existing
+and any NEW unit — must use real generated sprite-sheet art (Style C
+clean 32-bit, green-screen sheet sliced/chroma-keyed into
+idle/attack/ability/hurt/victory frames) + frame animation, NEVER
+code-drawn/emoji sprites.** Rizz rejected code-drawn sprites ("They
+look nothing like that") and loved the real Gear 5/Reaper sheets.
+Future builders: generate sheet first, slice, add atlas row +
+`REAL_SPRITES` entry in `src/sprites.ts`, then ship the unit.
+
+**Bug fixes:** (1) "Missing or insufficient permissions" on summon/
+everything despite 1.3K tickets/497M gems — balances fine, write
+rejected: rules `validImageField` checked the EXISTING pfp/banner on
+every self-save, so one oversize legacy image blocked all saves;
+mirrors could carry undefined/NaN; doc near 1 MiB. Fix: sanitize
+payloads, heal oversize images (clear), minimal-payload retry ladder,
+plain-word errors, raw permission toast sanitized. **Rules changed**
+(`imageFieldOk`: cap only when field changes) — **publish
+firestore.rules**. (2) Password loop: `requireUid` prompted on every
+parallel api call when session uid != token and discarded correct
+sign-ins after email-version bumps. Fix: LOCAL persistence explicit,
+in-flight prompt dedupe, 60s no-reprompt, try all email versions,
+adopt uid owning same username.
+
+**Real sprites now (11):** Gear 5, Baryon, Reaper, Krampus, Aurora,
+El Silbón, Zoro, **Luffy base, Sanji, Nami, Chopper** (atlas
+1280x2112, 88 frames). **Pending:** Gear2/Boundman/Snakeman, Law,
+Ace, Joe Bart, Simon forms, Goblin Slayer, Lloyd, Naruto
+base/Sage/KCM/SixPaths, Garmadon, Anti-Spiral, Goblin Lord, generics,
+enemies/bosses.
+
 ## 🔥 REAL SPRITES (v24, Dec 20, 2026)
 
 Rizz rejected code-drawn sprites ("they look nothing like that"). Real

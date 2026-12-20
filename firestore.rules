@@ -186,6 +186,15 @@ service cloud.firestore {
         || (value is string && value.size() <= 750000);
     }
 
+    // v25: an EXISTING oversize image must not block every self-save
+    // forever ("Missing or insufficient permissions" on summon etc.).
+    // The cap applies when the field CHANGES; unchanged legacy images
+    // pass, and the client heals them by clearing on next save.
+    function imageFieldOk(field) {
+      return !(field in changedKeys())
+        || validImageField(request.resource.data.get(field, null));
+    }
+
     // Role of the account a username claim points at ("player" if
     // the user doc is already hard-deleted).
     function claimTargetRole() {
@@ -359,8 +368,7 @@ service cloud.firestore {
           && (resource.data.get('role', 'player') != 'owner'
               || request.resource.data.get('deleted', false)
                    == resource.data.get('deleted', false))
-          && validImageField(request.resource.data.get('pfp', null))
-          && validImageField(request.resource.data.get('banner', null)))
+          && imageFieldOk('pfp') && imageFieldOk('banner'))
 
         // 1b) Expired temp ban self-clear: the player may clear their
         //     own ban fields ONLY after bannedUntil has passed and
@@ -389,8 +397,7 @@ service cloud.firestore {
                         'bannedAt', 'banHistory', 'recoveryUid',
                         'recoveryEmail', 'recoveryVersion', 'title',
                         'username', 'usernameLower', 'createdAt', 'uid'])
-          && validImageField(request.resource.data.get('pfp', null))
-          && validImageField(request.resource.data.get('banner', null)))
+          && imageFieldOk('pfp') && imageFieldOk('banner'))
 
         // 2) Owner self-promotion, exactly once in effect: a plain
         //    player may set their own role to "owner" ONLY if
