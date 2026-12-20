@@ -1,3 +1,20 @@
+## 🔥 MORE REAL SPRITES: LAW, ACE, GEAR 2 + BOUNDMAN (v27, Dec 20, 2026)
+
+4 new generated green-screen Style C sheets sliced/chroma-keyed/
+despilled into 8 frames each (idle x2, windup, strike, ability, pose,
+hurt, victory): **Law** (ROOM sphere + Gamma Knife), **Ace** (fire
+fist / Flame Emperor), **Luffy Gear 2** (steaming Jet Pistol),
+**Luffy Boundman** (giant Haki fists). Wired via `REAL_SPRITES`
+(`law`, `ace`, `luffy-gear2`, `luffy-boundman` spriteKeys) — battle,
+menu, login/loading, summon and cards all animate with real frames.
+Atlas extended 27→31 rows (1280x5952, 248 frames, ~1.69MB q66);
+15 hero units now real. Contact sheet eyeballed; Boundman hurt frame
+neighbor-sliver cleaned, Gear 2 strike boundary hand-tuned.
+**Pending sheets (honest):** Snakeman, Joe Bart, Simon/Goblin
+Slayer/Lloyd/Naruto forms, MVs (Garmadon, Anti-Spiral, Goblin Lord),
+generics, and 4 raid bosses (Bloodhide, Sun God Guardian,
+Anti-Spiral, Goblin Lord). No Firestore rules change in v27.
+
 ## 🕹️ PIXEL UI + MEGA BUG FIX + MONSTER SPRITES (v26, Dec 20, 2026)
 
 **Named bugs fixed:** (1) Units (Naruto/Physical brawlers) not hitting
