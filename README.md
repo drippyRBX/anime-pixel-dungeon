@@ -16,6 +16,47 @@ with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
 
+## 🏰 TD UI REDESIGN + PLAY HUB (v21, Dec 20, 2026)
+
+Rizz sent a reference screenshot: "I want the td UI to look like this
+and everything else to be separate like a play area raids special
+stages cuz they are cramped you have scroll down I don't like the
+drop down."
+
+**Battle screen (reference layout):** full-screen map (landscape-
+friendly, scales in portrait), green grass checkerboard, winding
+dirt path (SVG), decorations (trees, pond, river, barn, tent,
+targets) and a ⛩️ torii base. Per-map/mode themes: meadow, canyon,
+Krampus snow, El Silbón night, Spiral Keep, arena, raid. Top HUD
+boxes: ❤️ lives (+bar), 🪙 money, WAVE x/y, enemies left + spawn
+timer, pause/menu icons, purple ×speed button top-right (tap to
+cycle). Bottom bar: **PICK A TOWER / THEN CLICK THE GRASS** panel +
+6 numbered tower slots (sprite + cost, EMPTY slots shown,
+unaffordable dimmed, selected gold) + START WAVE / AUTO-PLACE /
+FLEE controls. Tap slot → valid grass highlights, range circle +
+ghost preview follow your finger → tap grass to place. Tap a placed
+tower → popup (upgrade/sell/targeting/abilities). Ready abilities
+float on the right rail. Speed choices, auto-wave/ability/next/
+retry, ANIM toggle, damage meter/MVP, battle log, waves/rewards
+moved into the 📋 stage menu — nothing crammed over the map.
+Damage numbers, FX, cut-ins, boss bar, Krampus sack, Reaper Souls,
+staff no-limits all kept. No balance/data changes.
+
+**PLAY hub (separate screens):** Story nav tab is now **Play** with
+big cards — 📖 Story, 🐲 Raids, 🎪 Special Stages (events, voyages,
+campaigns, Krampus, El Silbón, staff Naruto stages), ♾️ Infinite,
+🏆 Arena (+leaderboard), 🎯 Training — each opens its own screen
+with a ← PLAY back button. Story screen no longer stacks
+Infinite/Naruto/Dummy panels under the chapters; Raids and Arena
+are split screens (were one long scroll). Events/Arena bottom-nav
+tabs removed (10 tabs now, less crammed); old in-game links to
+Events/Arena reroute into the matching Play screen.
+
+Everything else preserved: accounts/units, Battle Pass S2, Krampus
+0.01%/2,500, Admin Reaper, chat/DMs, roles, bans, giveaways,
+titles, delete accounts, login fix. No Firestore rules change.
+Deploy as `?v=27` (root index.html + README, assets app.js/app.css).
+
 ## 🗑️ DELETE ACCOUNTS (v20, Dec 19, 2026)
 
 Rizz: "Also give me the option to delete accounts" (after the login
