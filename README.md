@@ -1,3 +1,22 @@
+## 🔥 MORE REAL SPRITES: SILVER + NIGHTMARE SLAYER, GOBLIN LORD + ANTI-SPIRAL RAID (v34, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
++ neighbor-bleed component cleanup, contact-sheet eyeballed (all
+clearly recognizable): **Goblin Slayer Silver Rank** (polished silver
+armor/helmet, red eye slit, trap throw, potion+scroll pose),
+**Goblin Slayer Nightmare** (blackened armor, red cape/aura, blazing
+red eye), **Goblin Lord base** (gold crown, red cape, bone necklace,
+club smash, call-the-horde roar), **Anti-Spiral raid boss** (black
+void entity, green spiral galaxy eyes/chest, despair beam; wired via
+REAL_RAID_BOSSES anti_spiral) — 8 frames each, atlas extended
+55→59 rows (1280x11328, 472 frames, q65 ~2.95MB), REAL_SPRITES wired
+(battle/menu/login/summon/cards + raid). 40 hero units + 9 raid
+bosses now real. Pending honest: Goblin Slayer Slayer form, Garmadon
+Dark Lord/Mega Weapon/Oni, Anti-Spiral Messenger/Nemesis/Galaxy/
+Absolute, Goblin Lord Hobgoblin/Paladin/Demon, generics, last raid
+boss (Goblin Lord). No Firestore rules change in v34. Local only —
+parent deploys (?v=40).
+
 ## 🔥 MORE REAL SPRITES: YOUNG + MASTER LLOYD, GARMADON + ANTI-SPIRAL (v33, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
