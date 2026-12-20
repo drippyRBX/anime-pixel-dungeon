@@ -16,6 +16,24 @@ with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
 
+## 🛟 LOGIN FIX + NEW LOGIN MENU (v19, Dec 19, 2026)
+
+Rizz: admins got logged out / couldn't log in or create accounts,
+error "insufficient permissions". Root cause: login/loadMe awaited
+an OPTIONAL save (daily bonus, Grim Reaper grant, migration heal);
+when Firestore rejected it (rules republish in flight / quota), the
+whole login threw and the UI dropped back to the login screen.
+Fix: optional saves are non-fatal everywhere (login, register,
+recovery, loadMe/getGame, leaderboard) — session continues, friendly
+warning shown, save retries next login. Works under v17 AND v18
+rules; no rules change needed for this fix (still publish v18 rules
+for ban/giveaway/Manager writes + private DMs).
+New login menu: Log In / Create Account / 🔑 Forgot tabs, show/hide
+password, confirm password, plain-word errors, session-retry banner
+("you were NOT logged out or banned"). TD is up; every update
+(TD, chat/DMs, Head Admin, Manager, ban, forgot password, giveaways,
+titles, Battle Pass, Krampus, Reaper) verified present.
+
 ## 🚫 BAN SYSTEM + 🔑 FORGOT PASSWORD + 🎁 GIVEAWAYS/MANAGER/TITLES (v18, Dec 19, 2026)
 
 Rizz: "When you get banned make sure u can set the time and say why
