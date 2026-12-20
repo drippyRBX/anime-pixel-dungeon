@@ -11,7 +11,13 @@ rules_version = '2';
 //   meta/owner                  first-registrant Owner claim (immutable)
 //   meta/serials                limited-unit serial counters (+1 only)
 //   meta/raid                   co-op Void Dragon shared boss HP
-//   meta/settings, meta/events  owner/admin-managed game settings/events
+//   meta/settings, meta/events  staff-managed settings/events (+ chat moderation)
+//   dms/{id}                    private messages (participants only)
+//
+// Roles (v17): player < admin < headadmin < owner. Only the Owner
+// creates Head Admins. Head Admins manage Admins/players, never the
+// Owner or peer Head Admins. Global chat rides on user docs
+// (apdChat outbox) + meta/settings.chatMod moderation.
 //
 // Hard rules enforced here:
 //   * Nobody can ban the Owner. Ever. By anyone, including the Owner.
@@ -60,8 +66,12 @@ service cloud.firestore {
       return myRole() == 'admin';
     }
 
+    function isHeadAdmin() {
+      return myRole() == 'headadmin';
+    }
+
     function isStaff() {
-      return isOwner() || isAdmin();
+      return isOwner() || isHeadAdmin() || isAdmin();
     }
 
     function isBanned() {
@@ -249,13 +259,24 @@ service cloud.firestore {
         || (isOwner()
           && unchanged(['username', 'usernameLower', 'createdAt', 'uid'])
           && request.resource.data.get('role', 'player')
-               in ['player', 'admin', 'owner']
+               in ['player', 'admin', 'headadmin', 'owner']
           && request.resource.data.get('banned', false) is bool
           && (uid == request.auth.uid
                 ? (request.resource.data.get('role', '') == 'owner'
                    && request.resource.data.get('banned', false) == false)
                 : (request.resource.data.get('role', 'player') != 'owner'
                    && resource.data.get('role', 'player') != 'owner')))
+
+        // 3b) Head Admin administering Admins/players: role
+        //     (player<->admin only), banned, title and gameplay
+        //     fields (grants). Never Owner, never peer Head Admins,
+        //     never creates Head Admins (Owner only, clause 3).
+        || (isHeadAdmin()
+          && !isBanned()
+          && request.auth.uid != uid
+          && resource.data.get('role', 'player') in ['player', 'admin']
+          && request.resource.data.get('role', 'player') in ['player', 'admin']
+          && unchanged(['username', 'usernameLower', 'createdAt', 'uid']))
 
         // 4) Admin moderation: flip `banned` and nothing else, and
         //    only on regular players. Admins can never ban the Owner
@@ -354,6 +375,33 @@ service cloud.firestore {
 
       // Trade history is kept; no deletes.
       allow delete: if false;
+    }
+
+    // ---------- private messages ----------
+    //
+    // Participant-only reads: staff (incl. Owner) cannot read other
+    // players' DMs. Messages are immutable once sent. Reports copy
+    // the reported text into meta/settings via the client report flow.
+
+    match /dms/{dmId} {
+      allow get, list: if signedIn()
+        && (resource.data.get('fromUid', '') == request.auth.uid
+            || resource.data.get('toUid', '') == request.auth.uid);
+
+      allow create: if signedIn()
+        && myDocExists()
+        && !isBanned()
+        && request.resource.data.get('fromUid', '') == request.auth.uid
+        && request.resource.data.get('toUid', '') is string
+        && request.resource.data.get('toUid', '').size() > 0
+        && request.resource.data.get('toUid', '') != request.auth.uid
+        && request.resource.data.get('text', '') is string
+        && request.resource.data.get('text', '').size() >= 1
+        && request.resource.data.get('text', '').size() <= 240
+        && request.resource.data.keys().hasOnly(
+             ['id', 'fromUid', 'toUid', 'fromUsername', 'toUsername', 'text', 'ts']);
+
+      allow update, delete: if false;
     }
 
     // ---------- meta ----------

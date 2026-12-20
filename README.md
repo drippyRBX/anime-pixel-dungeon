@@ -15,6 +15,104 @@ the app's server, accounts and progress live in Firebase
 with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
+
+## 🏰 TOWER DEFENSE REWORK + 💬 CHAT + 👑 HEAD ADMIN (v17, Dec 19, 2026)
+
+Rizz: "Rework everything… tower defense type game… Full trash game
+but keep the accounts and units… keep the battle pass and krampus
+event… And admin reaper" + "Add a global chat private messages and
+a place to see all player always for owner make it so I can do head
+admins with better permissions" + "Remove limtes for admins too".
+
+**Preserved (no wipe):** all accounts, units, levels, stars,
+evolutions, gear, traits, currencies, shards, serials/shiny, pity
+counters; Battle Pass Season 2 (progress/premium/Aurora tier 100,
+TD kills pay kill XP, capped 300 XP/map); Krampus Christmas event
+(0.01% / 2,500 pity, Candy Canes, SACK deletes one enemy per map);
+Admin Grim Reaper (ADMIN rarity, maxed, Death Gear, quiet, Souls,
+7 abilities, staff ~100M hits, regulars <10M); role gating
+(regulars: Luffy/One Piece + Aurora/Krampus/El Silbón; staff:
+MC/MV/Reaper), trading, summoning, wiki, mail, settings, modern UI,
+loading screen, perf rules. El Silbón vs 15 Nightmares = 15 TD stages.
+
+**New core — tower defense** (`src/td.ts` pure engine, `src/Battle.tsx` UI):
+- 4 maps (Serpent Road, Zigzag Canyon, Spiral Keep, Crossroads),
+  10x7 grid, enemies walk the path to your base. 20 lives, $800 start.
+- Waves: story/event/infinite/naruto 15, raid 15, arena 12,
+  MC-event 12, dummy 1 (training map). Mini-bosses waves 5/10,
+  template boss headlines the finale. Enemy kinds: normal, fast,
+  tank (leaks 2), flying (anti-air towers only), shielded (DoT burns
+  through), healer, splitter, regen, boss (leaks 10, boss mechanics:
+  heal/shield/drain/summon/stun/silence towers).
+- Place your team as towers: cost by rarity (Common $100 … MC/MV
+  $2,200, ADMIN $2,500), per-unit placement limits (Common x4 …
+  Ultra+ x1), max 12 towers. In-battle upgrades Lv1-5 (x1/1.6/2.5/
+  3.8/5.5 DMG), sell 70% refund, targeting First/Last/Strong/Weak/
+  Close, range circles, role-based range/speed/AoE/anti-air/support
+  (buffs + money/lives), passives/types with real effects (DoT,
+  Frost slow, stun DR, Death Mark, whistle phases…), abilities with
+  charge + cut-ins, tap-target abilities.
+- Controls: start/call wave early (+$ bonus), 🤖 AUTO-PLACE,
+  auto-wave, auto-ability, pause, speed 1/2/3/5/10x, ANIM toggle,
+  wave preview, enemy inspect, damage meter/MVP, battle log,
+  first-time ❓ HELP tutorial. Arena = defend vs rival team waves
+  (rating/rewards API unchanged). Old auto-battle trashed.
+- **👑 STAFF: NO LIMITS** (Admin/Head Admin/Owner): free placement
+  and upgrades (past Lv5, scaling continues), no tower/per-unit
+  caps, no ability cooldowns, Krampus sack unlimited, Souls not
+  spent. Grid/path/occupied cells still apply; auto-place caps at
+  24 towers for phone perf (manual placement uncapped). Regular
+  players keep normal limits. HUD shows 💵 ∞ + the staff banner.
+
+**💬 Global chat + ✉️ DMs** (Chat tab, `src/Chat.tsx`):
+- Global: username + OWNER/HEAD ADMIN/ADMIN tag, emote flair,
+  timestamps, 240-char cap, basic profanity filter, rate limit
+  (1 msg/2s, 10/min), report (staff see reports), staff delete +
+  mute (permission matrix), unread badge on the tab.
+- DMs: inbox/conversations, unread counts, block player (both
+  directions enforced), staff/Owner CANNOT read others' DMs in the
+  API (only reported text is visible to staff).
+- Storage within existing collections: global chat rides on each
+  sender's user doc (`apdChat` outbox, capped) aggregated on read;
+  moderation (deleted ids/mutes/reports) in `meta/settings.chatMod`.
+  DMs try the dedicated participant-only `dms` collection first and
+  fall back to the sender's user doc (`apdDms`) if rules deny it.
+
+**👑 Head Admin + Owner all-players panel — permission matrix:**
+Player < Admin < Head Admin < Owner. Owner is NEVER bannable/
+demotable by anyone; nobody moderates peers or above.
+| Action | Admin | Head Admin | Owner |
+|---|---|---|---|
+| Ban/mute | players | players + Admins | anyone but Owner |
+| Promote/demote | — | player <-> Admin | + create/remove Head Admins |
+| Player list | ✅ | ✅ | ✅ (ALL players, search/sort) |
+| Player detail (units/progress) | — | ✅ | ✅ |
+| Grant coins/gems/units | capped 100k/5k/50 | capped 5M/250k/2500 | unlimited |
+| Force shiny | — | ✅ | ✅ |
+| Create events | — | ✅ | ✅ |
+| Reset progress | — | — | ✅ |
+| Chat delete/mute/reports | ✅ | ✅ | ✅ |
+| Staff units (Reaper/MC/MV) | ✅ | ✅ | ✅ |
+Passwords are hashed by Firebase Auth and NEVER visible to anyone.
+All-players panel: online-ish (last seen <5 min), power, stage,
+units count, search + sort (power/stage/last seen/name), detail
+view, grant/unban/reset/promote/demote/mute.
+
+**⚠️ Firestore rules:** `firestore.rules` in the site folder is
+UPDATED for v17 (Head Admin role + administering Admins/players,
+staff meta writes incl. chat moderation, participant-only `dms`
+collection). It must be **published in the Firebase console**
+(Firestore → Rules → paste → Publish) before/with the ?v=23 deploy
+for Head Admin powers and true DM privacy. Until then: global chat
+works (user-doc design), DMs work via fallback but are NOT truly
+private (signed-in users can read user docs under old rules), and
+Head Admin role/promotions/grants/bans are blocked by rules with a
+clear in-game error. The game code does not deploy rules itself.
+
+Tests: `test/td.test.mjs` (engine/balance/staff-no-limits/preserved
+systems) + `test/chat.test.mjs` (matrix/chat/DM privacy/owner panel)
+plus all existing suites; `tsc --noEmit` clean; `bun build.mjs`.
+
 ## 🌑 EL SILBÓN VS 15 NIGHTMARES — custom event (v16, Dec 19, 2026)
 
 Rizz: "custom event like the meme of el silbon vs 15 nigtmares" —
