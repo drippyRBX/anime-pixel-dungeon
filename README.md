@@ -1,3 +1,19 @@
+## 🔥 MORE REAL SPRITES: GURREN + ARC SIMON, GOBLIN SLAYER + GOLDEN LLOYD (v32, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed (tight
+key + light despill so Simon's green spiral drill survives),
+contact-sheet eyeballed (all clearly recognizable): **Simon Gurren
+Lagann** (red jacket, green drill), **Simon Arc-Gurren** (teal armor,
+cyan drill cannon), **Goblin Slayer base** (steel helmet, red eye,
+sword + shield), **Lloyd Golden Ninja** (golden gi, spinjitzu tornado
++ golden dragon) — 8 frames each, atlas extended 47→51 rows
+(1280x9792, 408 frames, q66), REAL_SPRITES wired
+(battle/menu/login/summon/cards). 33 hero units now real. Pending
+honest: Goblin Slayer Slayer/Silver/Nightmare forms, Lloyd
+Young/Master, Garmadon/Anti-Spiral/Goblin Lord other forms, generics,
+last 2 raid bosses (Anti-Spiral, Goblin Lord). No Firestore rules
+change in v32. Local only — parent deploys (?v=38).
+
 ## 🔥 MORE REAL SPRITES: SAGE + KCM NARUTO, SIMON + LLOYD GREEN (v31, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
