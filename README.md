@@ -1,3 +1,19 @@
+## 🔥 MORE REAL SPRITES: SAGE + KCM NARUTO, SIMON + LLOYD GREEN (v31, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
+(tight key so Lloyd/Simon green energy survives), contact-sheet
+eyeballed (all clearly recognizable): **Naruto Sage Mode** (red cloak,
+Rasenshuriken), **Naruto KCM** (golden Kurama cloak, chakra arms),
+**Simon base** (goggles, core drill — also wired to Lagann form),
+**Lloyd Green Ninja** (green gi, spinjitzu tornado) — 8 frames each,
+atlas extended 43→47 rows (1280x9024, 376 frames, ~2.39MB q66),
+REAL_SPRITES wired (battle/menu/login/summon/cards). 29 hero units
+now real. Pending honest: Simon Gurren/Arc, Goblin Slayer other
+forms, Lloyd Young/Golden/Master, Garmadon/Anti-Spiral/Goblin Lord
+other forms, generics, last 2 raid bosses (Anti-Spiral, Goblin
+Lord). No Firestore rules change in v31. Local only — parent
+deploys (?v=37).
+
 ## 🔥 MORE REAL SPRITES: GOBLIN GOD, BLOODHIDE, SUN GOD GUARDIAN + NARUTO (v30, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled,
