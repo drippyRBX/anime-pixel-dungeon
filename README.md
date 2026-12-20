@@ -1,3 +1,18 @@
+## 🔥 MORE REAL SPRITES: GOBLIN GOD, BLOODHIDE, SUN GOD GUARDIAN + NARUTO (v30, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled,
+contact-sheet eyeballed (all clearly recognizable): **Goblin Lord
+Goblin God form** (club smash + horde summon), **Naruto base**
+(Rasengan strike + shadow-clone hand sign), raid bosses **Bloodhide**
+(claw slash + blood roar) and **Sun God Guardian** (solar punch +
+drums of liberation) — 8 frames each, atlas extended 39→43 rows
+(1280x8256, 344 frames, ~2.23MB q66), REAL_SPRITES +
+REAL_RAID_BOSSES wired (battle/menu/login/summon/cards + raid list).
+Pending honest: Simon/Goblin Slayer/Lloyd/Garmadon/Anti-Spiral other
+forms, Naruto Sage/KCM, Goblin Lord other forms, generics, last 2
+raid bosses (Anti-Spiral, Goblin Lord). No Firestore rules change in
+v30. Local only — parent deploys (?v=36).
+
 ## 🔥 MORE REAL SPRITES: LLOYD DRAGON, SIX PATHS, ONI EMPEROR + ANTI-SPIRAL KING (v29, Dec 20, 2026)
 
 4 new generated green-screen Style C sheets sliced/chroma-keyed/
