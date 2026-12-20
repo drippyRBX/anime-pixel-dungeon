@@ -1,3 +1,20 @@
+## 🔥 MORE REAL SPRITES: YOUNG + MASTER LLOYD, GARMADON + ANTI-SPIRAL (v33, Dec 20, 2026)
+
+Generated 4 green-screen Style C sheets, sliced/chroma-keyed/despilled
+(tight key so Anti-Spiral's green spiral glow survives),
+contact-sheet eyeballed (all clearly recognizable): **Young Lloyd**
+(small blond ninja, green gi, spinjitzu), **Lloyd Elemental Master**
+(dark green gi, elemental orbs + fusion blast), **Lord Garmadon base**
+(black/purple armor, red eyes, dark spinjitzu tornado), **Anti-Spiral
+base** (dark spiral entity, glowing green spiral eyes, despair beam)
+— 8 frames each, atlas extended 51→55 rows (1280x10560, 440 frames),
+REAL_SPRITES wired (battle/menu/login/summon/cards). 37 hero units
+now real. Pending honest: Goblin Slayer Slayer/Silver/Nightmare
+forms, Garmadon Dark Lord/Mega Weapon/Oni, Anti-Spiral
+Messenger/Nemesis/Galaxy/Absolute, Goblin Lord other forms, generics,
+last 2 raid bosses (Anti-Spiral, Goblin Lord). No Firestore rules
+change in v33. Local only — parent deploys (?v=39).
+
 ## 🔥 MORE REAL SPRITES: GURREN + ARC SIMON, GOBLIN SLAYER + GOLDEN LLOYD (v32, Dec 20, 2026)
 
 Generated 4 green-screen Style C sheets, sliced/chroma-keyed (tight
