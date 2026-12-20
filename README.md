@@ -16,6 +16,75 @@ with the link can register and play, and trades/leaderboard/arena
 work between real players.
 
 
+
+## 🏠 MAIN MENU + UNIT ANIMATION + ABILITY VFX + CODES (v22, Dec 20, 2026)
+
+Rizz sent a reference main menu: "I want the main menu to look like
+this kinda and the unit alike those with animations just like them
+for abilitys too cuz they just jump for there animation and they
+slide on the screen for the abilities not cool looking like if
+sukuna was in the game I would want his domain to actually pop up
+and the slash effects happen" — plus: "I don't like the log screen
+or loading screen I want like actually pose for them instead of
+them just floating and a cool background."
+
+**Main menu (new home/landing):** night map scene (moon, stars,
+aurora, torii, trees, grass checkerboard, dirt path, particles),
+big gold pixel **APD** logo + ANIME PIXEL DUNGEON + PIXEL TOWER
+DEFENSE banner, your team standing center with ground shadows,
+giant green ⚔️ PLAY (→ Play hub), side buttons CODES / REROLLS
+(traits) / UNITS / SHOP / purple SUMMON, bottom bar SETTINGS +
+player level/EXP bar (derived from stage/clears/summons/infinite/
+pass kills, no new stored field) + BATTLE PASS tier, currencies on
+top. Bottom nav kept (Home tab added, 11 tabs). Portrait +
+landscape layouts.
+
+**🎟️ Codes:** CODES button opens redeem modal (currency/trait
+tokens/unit, one per account). Manager/Head Admin/Owner create
+codes in the admin panel: reward, optional unit prize (never
+staff-only MC/MV/Reaper), max uses, expiry hours, 🎲 random-code
+generator, disable, use counts. Only a SHA-256 hash is stored in
+`meta/settings.promoCodes` (mirrored to `meta/codes`) because
+settings is readable by signed-in players — use long random codes.
+Redeems recorded per account (`redeemedCodes` + `apdRedeemedCodes`
+mirror); global use cap aggregates across accounts on redeem
+(client-only stack: simultaneous redeems can race a cap by a hair,
+per-account lock is exact). No Firestore rules change needed
+(panel-write settings under current rules).
+
+**Unit animation:** towers wind up and STRIKE toward their target
+(weapon-swing arc in aura color), projectiles fly tower→target with
+impact burst on arrival, placement pop with squash, idle breathing,
+enemies walk-bob with ground shadows, hurt flash, death soul burst.
+Bigger sprites in battle/team/summon reveal/menu. No more
+jump/slide-only animation (old class names kept as aliases).
+
+**Ability VFX scenes (on the map, cut-in shrunk to corner tag):**
+domain dome expands over the battlefield with slash storm inside
+(Law ROOM, Reaper's Domain, Void, any DOMAIN-named ability — a
+future Sukuna domain works automatically), Gear 5 giant fist drop,
+Krampus sack falls/grabs/lifts, Aurora northern-lights collapse,
+El Silbón whistle rings + darkness, Reaper soul storm / scythe
+sweep / time-stop greyscale / chains / raise-dead / Final Judgment
+dome+slashes+souls, meteor, inferno, lightning storm, blizzard,
+poison splash, holy/sky beam, supernova, summoned blades,
+shockwave, aura rings. Mapping in `abilityVfxFor` (hero/kind/type).
+Caps: ≤2 scenes (1 in Performance Mode), particle cap by perf/
+speed, ANIM toggle disables, farming speeds shrink durations.
+
+**Login + loading posed key art:** shared night scene backdrop;
+Gear 5 laughing (HAHA! + giant fist + cloud), Grim Reaper scythe
+pose ("..." + souls), Krampus sack pose (gift sack + bells), Aurora
+casting (sparkles + snow), El Silbón whistling (music notes) — all
+grounded with shadows on the grass, no floating lineup. Loading
+keeps season/update name, tips, striped bar/percent/phases,
+tap-to-enter + skip. Login card integrated over the scene.
+
+Preserved: accounts/units/data, TD gameplay/balance, Battle Pass
+Season 2, Krampus 0.01%/2,500 pity, Admin Grim Reaper + staff
+no-limits, chat/DMs, roles, bans, giveaways, titles, delete
+accounts, recovery codes. Tests: `test/mainmenu.test.mjs`.
+
 ## 🏰 TD UI REDESIGN + PLAY HUB (v21, Dec 20, 2026)
 
 Rizz sent a reference screenshot: "I want the td UI to look like this
